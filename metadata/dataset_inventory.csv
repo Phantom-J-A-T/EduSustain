@@ -1,0 +1,7 @@
+dataset_name,source,category,file_path,status
+basic_edu_share,Legacy,Educational access,data/raw/existing_legacy/basic_edu_share.csv,Preserved
+gender_edu_gap,Legacy,Gender equality,data/raw/existing_legacy/gender_edu_gap.csv,Preserved
+learning_adjusted_years,Legacy,Learning quality,data/raw/existing_legacy/learning_adjusted_years.csv,Preserved
+out_of_school_children,Legacy,Educational access,data/raw/existing_legacy/out_of_school_children.csv,Preserved
+pupil_teacher_ratio,World Bank API,Infrastructure,data/raw/school_infrastructure/pupil_teacher_ratio.csv,Downloaded
+gdp_per_capita,World Bank API,Demographics,data/raw/economic_demographics/gdp_per_capita.csv,Downloaded
