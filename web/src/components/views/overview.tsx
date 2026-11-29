@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight, ArrowsLeftRight, FileText, Lightning, SlidersHorizontal } from "@phosphor-icons/react";
+import { openWeights } from "@/components/motion";
 import { useEngine } from "@/lib/store";
 import { Card, CardTitle, ComponentWord, Source, Stat } from "@/components/ui";
 import { Ladder, WorldMap } from "@/components/charts/charts";
@@ -32,7 +33,7 @@ export function OverviewView() {
 
   return (
     <div className="space-y-6">
-      <header className="max-w-[760px] pt-2">
+      <header className="enter max-w-[760px]">
         <h1 className="display text-[38px] md:text-[52px]">{crit.length} countries are in critical educational need</h1>
         <p className="mt-4 max-w-[60ch] text-[16px] leading-relaxed text-muted">
           Ranked from four measures: <ComponentWord k="E">children out of school</ComponentWord>, <ComponentWord k="L">how much they learn</ComponentWord>,{" "}
@@ -40,15 +41,32 @@ export function OverviewView() {
         </p>
       </header>
 
+      <nav aria-label="Things you can do" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { href: `/app/country/${top[0]?.iso3}#brief`, icon: FileText, title: `Download the ${top[0]?.name} brief`, text: "Every figure with its year and source" },
+          { href: `/app/country/${top[0]?.iso3}#whatif`, icon: Lightning, title: "Test a what-if", text: "See how an improvement moves the rank" },
+          { href: `/app/compare?c=${top.slice(0, 3).map((c) => c.iso3).join(",")}`, icon: ArrowsLeftRight, title: "Compare the top 3", text: "Scores, drivers and trends side by side" },
+        ].map(({ href, icon: Icon, title, text }, i) => (
+          <Link key={title} href={href} className="card lift enter flex items-start gap-3 p-4" style={{ "--i": i + 1 } as React.CSSProperties}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-tint text-forest"><Icon size={18} /></span>
+            <span><span className="block text-[14px] font-medium leading-snug">{title}</span><span className="block text-[12.5px] text-muted">{text}</span></span>
+          </Link>
+        ))}
+        <button type="button" data-weights-toggle onClick={openWeights} className="card lift enter flex items-start gap-3 p-4 text-left" style={{ "--i": 4 } as React.CSSProperties}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-coral-tint text-coral-ink"><SlidersHorizontal size={18} /></span>
+          <span><span className="block text-[14px] font-medium leading-snug">Change the weights</span><span className="block text-[12.5px] text-muted">Every page and rank updates live</span></span>
+        </button>
+      </nav>
+
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-5">
+        <Card className="enter lg:col-span-5" style={{ "--i": 2 } as React.CSSProperties}>
           <CardTitle title="Highest priority" note="Vulnerability score out of 100. Select a country to open its brief." />
           <Ladder rows={top} onPick={(iso) => router.push(`/app/country/${iso}`)} />
           <Link href="/app/rankings" className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-forest hover:underline">
             See all {s.length} countries <ArrowRight size={14} />
           </Link>
         </Card>
-        <div className="grid grid-cols-2 gap-4 lg:col-span-7">
+        <div className="enter grid grid-cols-2 gap-4 lg:col-span-7" style={{ "--i": 3 } as React.CSSProperties}>
           <Stat tint="#fde4da" value={`${(oos / 1e6).toFixed(1)}M`} label="children and youth out of school in Critical-tier countries" />
           <Stat tint="#d9eee3" value={`${s.length}/${scored.length}`} label="countries with enough recent data to score" />
           <Stat tint="#e5e1fa" value={`${laysCrit.toFixed(1)} yrs`} label={`of effective learning in Critical countries, against ${laysAll.toFixed(1)} overall`} />

@@ -195,3 +195,35 @@ export function people(n: number | null | undefined): string {
   if (!n) return "No data";
   return n >= 1e6 ? `${(n / 1e6).toFixed(1)} million` : n.toLocaleString("en-US", { maximumFractionDigits: 0 });
 }
+
+// ------------------------------------------------------------------ what-if scenarios
+/** Improvements a planner can test. oos: percentage points fewer out of school; lays: extra learning-adjusted
+ *  years; gapClose: share of the gender gap closed (0 to 1); ner: percentage points more secondary enrolment. */
+export interface Scenario { oos: number; lays: number; gapClose: number; ner: number }
+export const NO_CHANGE: Scenario = { oos: 0, lays: 0, gapClose: 0, ner: 0 };
+
+const BOUNDS = (META as unknown as { bounds: Record<Key, [number, number]> }).bounds;
+const toComponent = (k: Key, raw: number) => {
+  const [lo, hi] = BOUNDS[k];
+  return round1(Math.min(1, Math.max(0, (Math.min(Math.max(raw, lo), hi) - lo) / (hi - lo))) * 100);
+};
+
+/** Recompute the four components after a scenario, exactly as src/scoring.py normalises them. */
+export function scenarioComponents(c: Country, s: Scenario): Record<Key, number | null> {
+  const i = c.ind;
+  return {
+    E: i.oos_rate_pct ? toComponent("E", Math.max(0, Math.min(i.oos_rate_pct.v, 100) - s.oos)) : c.components.E,
+    L: i.lays ? toComponent("L", -Math.min(14, i.lays.v + s.lays)) : c.components.L,
+    G: i.gender_gap_pp && c.components.G !== null ? toComponent("G", Math.abs(i.gender_gap_pp.v) * (1 - s.gapClose)) : c.components.G,
+    A: i.ner_secondary ? toComponent("A", 100 - Math.min(i.ner_secondary.v + s.ner, 100)) : c.components.A,
+  };
+}
+
+/** Score, tier and rank a country would have under a scenario, with every other country unchanged. */
+export function scenarioOutcome(scored: Scored[], c: Country, s: Scenario, weights: Weights) {
+  const comps = scenarioComponents(c, s);
+  const [res] = scoreAll(weights, [{ ...c, components: comps }]);
+  const others = scored.filter((x) => x.iso3 !== c.iso3 && x.score !== null);
+  const rank = res.score === null ? null : 1 + others.filter((x) => (x.score as number) > (res.score as number)).length;
+  return { score: res.score, tier: res.tier, rank, components: comps, contrib: res.contrib };
+}

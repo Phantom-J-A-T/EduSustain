@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /** Width of a container, kept in sync with ResizeObserver so SVG charts stay crisp at any size. */
-export function useWidth<T extends HTMLElement>(initial = 640) {
+export function useWidth<T extends HTMLElement>(initial = 320) {
   const ref = useRef<T | null>(null);
   const [w, setW] = useState(initial);
   useEffect(() => {

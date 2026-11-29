@@ -4,6 +4,7 @@ import { DEFAULT_WEIGHTS, aiLens, byIso, robustness, scoreAll } from "@/lib/engi
 import { buildFacts } from "@/lib/brief";
 import { Mark, Wordmark } from "@/components/ui";
 import { HeroLadder, LandingMap, MiniQuadrant, MiniRange, Reveal } from "@/components/landing";
+import { CountrySearch } from "@/components/search";
 
 const median = (xs: number[]) => { const a = [...xs].sort((x, y) => x - y); return a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; };
 
@@ -43,18 +44,22 @@ export default function Landing() {
       <main className="mx-auto w-[min(1180px,calc(100%-24px))]">
         {/* hero */}
         <section className="grid items-center gap-10 pb-16 pt-14 md:pt-20 lg:grid-cols-12 lg:gap-14">
-          <Reveal className="lg:col-span-6">
+          <Reveal className="relative z-30 lg:col-span-6">
             <h1 className="display text-[44px] text-ink sm:text-[60px] lg:text-[70px]">Know where education needs help first.</h1>
             <p className="mt-6 max-w-[46ch] text-[18px] leading-relaxed text-muted">
               Edustain ranks {s.length} countries by educational need, explains each score, and shows who risks falling behind in the AI era.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/app" className="inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3.5 text-[15px] font-medium text-white transition-transform hover:-translate-y-0.5 hover:bg-forest-2 active:translate-y-0">
+              <Link href="/app" className="press inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3.5 text-[15px] font-medium text-white hover:bg-forest-2">
                 Open the atlas <ArrowRight size={16} />
               </Link>
-              <Link href={`/app/country/${top.iso3}`} className="inline-flex items-center gap-2 rounded-full bg-surface px-6 py-3.5 text-[15px] font-medium text-ink shadow-[var(--shadow-float)] transition-transform hover:-translate-y-0.5">
+              <Link href={`/app/country/${top.iso3}`} className="press inline-flex items-center gap-2 rounded-full bg-surface px-6 py-3.5 text-[15px] font-medium text-ink shadow-[var(--shadow-float)]">
                 Read the {top.name} brief
               </Link>
+            </div>
+            <div className="mt-6 max-w-[440px]">
+              <p className="mb-2 text-[13px] text-muted">Or jump straight to a country</p>
+              <CountrySearch size="lg" placeholder="Try Nigeria, Kenya or Pakistan" />
             </div>
           </Reveal>
 
@@ -70,7 +75,7 @@ export default function Landing() {
               <div className="num text-[34px] font-medium leading-none">{(oos / 1e6).toFixed(1)}M</div>
               <p className="mt-2 text-[13px] leading-snug text-ink/70">children and youth out of school in the {crit.length} Critical-tier countries</p>
             </div>
-            <div className="tile absolute -right-6 -top-10 z-20 hidden w-[46%] bg-lilac p-5 shadow-[var(--shadow-float)] lg:block">
+            <div className="tile absolute -top-10 right-0 z-20 hidden w-[46%] bg-lilac p-5 shadow-[var(--shadow-float)] lg:block xl:-right-6">
               <div className="num text-[34px] font-medium leading-none">{dd}</div>
               <p className="mt-2 text-[13px] leading-snug text-ink/70">countries with struggling schools and low AI preparedness</p>
             </div>

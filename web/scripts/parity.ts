@@ -19,3 +19,16 @@ console.log(`Chad top-10 share ${tcd?.topShare}, double deficit ${lens.rows.filt
 console.log(`allocation total ${total.toFixed(2)} (max share ${Math.max(...alloc.map((a) => a.share))}%)`);
 if (worst > 0.11 || mismatched > 0 || Math.abs(total - 100) > 0.05) { console.error("PARITY FAILED"); process.exit(1); }
 console.log("PARITY OK");
+
+// What-if parity: a zero scenario must reproduce the exported components exactly (within rounding).
+import { COUNTRIES as ALL, NO_CHANGE, scenarioComponents } from "../src/lib/engine";
+let worstComp = 0;
+for (const c of ALL) {
+  const z = scenarioComponents(c, NO_CHANGE);
+  for (const k of ["E", "L", "G", "A"] as const) {
+    if (c.components[k] !== null && z[k] !== null) worstComp = Math.max(worstComp, Math.abs((c.components[k] as number) - (z[k] as number)));
+  }
+}
+console.log(`what-if zero-scenario max component diff ${worstComp.toFixed(3)}`);
+if (worstComp > 0.11) { console.error("WHAT-IF PARITY FAILED"); process.exit(1); }
+console.log("WHAT-IF PARITY OK");

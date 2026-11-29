@@ -15,7 +15,7 @@ const SOURCES: [string, string, string, string][] = [
 export function MethodView() {
   return (
     <div className="space-y-6">
-      <header className="max-w-[780px] pt-2">
+      <header className="enter max-w-[780px]">
         <h1 className="display text-[38px] md:text-[52px]">How Edustain works</h1>
         <p className="mt-4 max-w-[64ch] text-[16px] leading-relaxed text-muted">Built for education planners in ministries, development partners and NGOs who decide where limited money and staff go first. It replaces weeks of spreadsheet work with a ranking that explains itself and holds up when the weights change.</p>
       </header>

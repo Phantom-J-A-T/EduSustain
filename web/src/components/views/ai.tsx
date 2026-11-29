@@ -15,7 +15,7 @@ export function AiView() {
   const dd = lens.rows.filter((r) => r.quadrant === "Double deficit").sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
   return (
     <div className="space-y-6">
-      <header className="max-w-[780px] pt-2">
+      <header className="enter max-w-[780px]">
         <h1 className="display text-[38px] md:text-[52px]">{count("Double deficit")} countries face a double deficit in the AI era</h1>
         <p className="mt-4 max-w-[62ch] text-[16px] leading-relaxed text-muted">AI is changing what work asks of school leavers. Where schools already struggle and the economy is least prepared for AI, young people risk falling further behind. This lens puts both on one chart.</p>
       </header>

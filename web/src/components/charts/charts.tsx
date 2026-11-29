@@ -23,7 +23,7 @@ export function WorldMap({ scored, height = 420, interactive = true }: { scored:
     .fitExtent([[4, 4], [w - 4, h - 4]], { type: "FeatureCollection", features: WORLD } as never), [w, h]);
   const path = geoPath(projection);
   return (
-    <div ref={ref} className="relative w-full">
+    <div ref={ref} className="relative w-full min-w-0">
       <svg width={w} height={h} role="img" aria-label="World map of education vulnerability scores">
         <defs>
           <pattern id="nodata" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -35,7 +35,7 @@ export function WorldMap({ scored, height = 420, interactive = true }: { scored:
           const fill = c?.score != null ? color(c.score) : "url(#nodata)";
           return (
             <path key={f.id + f.properties.name} d={path(f as never) ?? ""} fill={fill} stroke="#fbfcfa" strokeWidth={0.6}
-              className={interactive && c ? "cursor-pointer transition-opacity hover:opacity-80" : ""}
+              className={`region ${interactive && c ? "cursor-pointer hover:opacity-80" : ""}`}
               onMouseMove={interactive ? (e) => {
                 const r = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
                 setTip({ x: e.clientX - r.left, y: e.clientY - r.top, content: c ? (
@@ -66,9 +66,9 @@ export function Ladder({ rows, onPick }: { rows: Scored[]; onPick?: (iso: string
   return (
     <ol className="space-y-2.5">
       {rows.map((c, i) => (
-        <li key={c.iso3}>
-          <button type="button" onClick={() => onPick?.(c.iso3)} disabled={!onPick}
-            className="grid w-full grid-cols-[22px_minmax(96px,0.9fr)_2fr_44px] items-center gap-3 rounded-xl px-1 py-1 text-left enabled:hover:bg-canvas/70">
+        <motion.li key={c.iso3} layout={reduce ? false : "position"} transition={{ layout: { duration: 0.3, ease: [0.77, 0, 0.175, 1] } }}>
+          <button type="button" onClick={() => onPick?.(c.iso3)} disabled={!onPick} aria-label={`${c.name}, rank ${i + 1}, score ${c.score?.toFixed(1)}`}
+            className="press grid w-full grid-cols-[22px_minmax(96px,0.9fr)_2fr_44px] items-center gap-3 rounded-xl px-1 py-1 text-left enabled:hover:bg-canvas/70">
             <span className="num text-[12px] text-faint">{i + 1}</span>
             <span className="truncate text-[14px] font-medium text-ink">{c.name}</span>
             <span className="h-3.5 rounded-[4px] bg-canvas">
@@ -79,7 +79,7 @@ export function Ladder({ rows, onPick }: { rows: Scored[]; onPick?: (iso: string
             </span>
             <span className="num text-right text-[13px] text-ink">{c.score?.toFixed(1)}</span>
           </button>
-        </li>
+        </motion.li>
       ))}
     </ol>
   );
@@ -92,7 +92,7 @@ export function DriverBars({ rows, onPick }: { rows: Scored[]; onPick?: (iso: st
   const label = Math.min(170, w * 0.28), row = 26, top = 8, h = rows.length * row + top + 24;
   const x = scaleLinear().domain([0, 100]).range([label, w - 40]);
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative w-full min-w-0 overflow-x-clip">
       <svg width={w} height={h} role="img" aria-label="Vulnerability score by component for top countries">
         {[0, 25, 50, 75, 100].map((t) => (
           <g key={t}><line x1={x(t)} x2={x(t)} y1={top} y2={h - 22} stroke={GRID} /><text x={x(t)} y={h - 6} textAnchor="middle" {...AXIS}>{t}</text></g>
@@ -142,7 +142,7 @@ export function RankRange({ rows, robust }: { rows: Scored[]; robust: Map<string
   const x = scaleLinear().domain([1, maxR]).range([label, w - 16]);
   const ticks = x.ticks(6).filter((t) => Number.isInteger(t));
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative w-full min-w-0 overflow-x-clip">
       <svg width={w} height={h} role="img" aria-label="Rank range across 2,000 alternative weightings">
         {ticks.map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={top} y2={h - 22} stroke={GRID} /><text x={x(t)} y={h - 6} textAnchor="middle" {...AXIS}>{t}</text></g>)}
         {data.map(({ c, r }, i) => {
@@ -194,7 +194,7 @@ export function QuadrantChart({ rows, cut, highlight, onPick }: {
   const y = scaleLinear().domain([0.12, 0.84]).range([h - m.b, m.t]);
   const labelled = new Set([...rows.filter((r) => r.quadrant === "Double deficit").sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 4).map((r) => r.iso3), highlight ?? ""]);
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative w-full min-w-0 overflow-x-clip">
       <svg width={w} height={h} role="img" aria-label="Education vulnerability against IMF AI Preparedness Index">
         <rect x={x(VULNERABLE_AT)} y={y(cut)} width={x(100) - x(VULNERABLE_AT)} height={y(0.12) - y(cut)} fill="#fde4da" opacity={0.55} rx={14} />
         {[0, 20, 40, 60, 80, 100].map((t) => <text key={t} x={x(t)} y={h - 18} textAnchor="middle" {...AXIS}>{t}</text>)}
@@ -236,7 +236,7 @@ export function TrendChart({ series, unit = "" }: { series: { name: string; colo
   const y = scaleLinear().domain([Math.min(0, Math.min(...ys)), Math.max(...ys) * 1.08 || 1]).nice().range([h - m.b, m.t]);
   const ln = d3line<[number, number]>().x((d) => x(d[0])).y((d) => y(d[1]));
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative w-full min-w-0 overflow-x-clip">
       <svg width={w} height={h} role="img" aria-label="Trend over time">
         {y.ticks(4).map((t) => <g key={t}><line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} stroke={GRID} /><text x={m.l - 8} y={y(t) + 4} textAnchor="end" {...AXIS}>{t}</text></g>)}
         {x.ticks(6).filter(Number.isInteger).map((t) => <text key={t} x={x(t)} y={h - 8} textAnchor="middle" {...AXIS}>{t}</text>)}
@@ -293,7 +293,7 @@ export function SpendScatter({ rows, highlight, onPick }: { rows: Scored[]; high
   const x = scaleLinear().domain([0, Math.min(14, Math.max(...d.map((c) => c.ind.edu_spend_gdp_pct.v)) + 0.5)]).range([m.l, w - m.r]);
   const y = scaleLinear().domain([0, 14]).range([h - m.b, m.t]);
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative w-full min-w-0 overflow-x-clip">
       <svg width={w} height={h} role="img" aria-label="Education spending against learning-adjusted years">
         {[2, 4, 6, 8, 10, 12].map((t) => <g key={t}><line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} stroke={GRID} /><text x={m.l - 8} y={y(t) + 4} textAnchor="end" {...AXIS}>{t}</text></g>)}
         {x.ticks(7).map((t) => <text key={t} x={x(t)} y={h - 18} textAnchor="middle" {...AXIS}>{t}%</text>)}

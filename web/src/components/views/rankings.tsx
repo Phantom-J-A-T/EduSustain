@@ -6,14 +6,16 @@ import { DownloadSimple } from "@phosphor-icons/react";
 import { LONG_LABEL, fmt, topDriver } from "@/lib/engine";
 import { useEngine } from "@/lib/store";
 import { Card, CardTitle, Source, TierPill } from "@/components/ui";
-import { ComponentLegend, DriverBars, RankRange } from "@/components/charts/charts";
+import { ComponentLegend, RankRange } from "@/components/charts/charts";
+import { RankList } from "@/components/charts/ranklist";
+import { openWeights } from "@/components/motion";
 
 const INCOMES = ["Low income", "Lower middle income", "Upper middle income", "High income"];
 
 function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
-      className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${on ? "bg-forest text-white" : "bg-surface text-ink shadow-[var(--shadow-float)] hover:bg-white"}`}>
+      className={`press rounded-full px-3.5 py-1.5 text-[13px] ${on ? "bg-forest text-white" : "bg-surface text-ink shadow-[var(--shadow-float)] hover:bg-white"}`}>
       {children}
     </button>
   );
@@ -45,9 +47,9 @@ export function RankingsView() {
 
   return (
     <div className="space-y-6">
-      <header className="pt-2">
+      <header className="enter">
         <h1 className="display text-[38px] md:text-[48px]">Priority ranking</h1>
-        <p className="mt-3 max-w-[62ch] text-[15.5px] leading-relaxed text-muted">What drives each country&apos;s score, and how much the rank depends on the weights we chose.</p>
+        <p className="mt-3 max-w-[62ch] text-[15.5px] leading-relaxed text-muted">What drives each country&apos;s score, and how much the rank depends on the weights we chose. <button type="button" data-weights-toggle onClick={openWeights} className="font-medium text-forest underline decoration-forest/30 underline-offset-4 hover:decoration-forest">Change the weights</button> and watch the list reorder.</p>
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -78,7 +80,7 @@ export function RankingsView() {
               <CardTitle title={`${lead.name} ranks first, driven most by ${LONG_LABEL[topDriver(lead) ?? "E"].toLowerCase()}`}>
                 <ComponentLegend />
               </CardTitle>
-              <DriverBars rows={top} onPick={pick} />
+              <RankList rows={top} onPick={pick} />
               <Source>Bars show the points each component adds to the score. Source: 10alytics Education Track data; Edustain score.</Source>
             </>
           ) : (

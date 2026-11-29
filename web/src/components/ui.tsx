@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Key, Tier } from "@/lib/engine";
 
 export const COMP_COLOR: Record<Key, string> = { E: "#008f8c", L: "#ee5d36", G: "#7059dd", A: "#c28a00" };
@@ -45,8 +45,8 @@ export function Wordmark({ className = "" }: { className?: string }) {
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`card p-6 md:p-7 ${className}`}>{children}</section>;
+export function Card({ children, className = "", style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+  return <section className={`card min-w-0 p-6 md:p-7 ${className}`} style={style}>{children}</section>;
 }
 
 export function CardTitle({ title, note, children }: { title: string; note?: string; children?: ReactNode }) {

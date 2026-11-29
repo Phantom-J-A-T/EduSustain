@@ -28,7 +28,7 @@ export function ResourcesView() {
 
   return (
     <div className="space-y-6">
-      <header className="max-w-[780px] pt-2">
+      <header className="enter max-w-[780px]">
         <h1 className="display text-[38px] md:text-[52px]">Spending explains little of the learning gap</h1>
         <p className="mt-4 max-w-[62ch] text-[16px] leading-relaxed text-muted">Across {d.length} countries the correlation between education spending and learning-adjusted years is only r = {r.toFixed(2)}. How money is spent matters as much as how much.</p>
       </header>

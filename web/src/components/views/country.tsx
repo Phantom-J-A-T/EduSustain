@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, DownloadSimple, Sparkle, Warning } from "@phosphor-icons/react";
-import { KEYS, LONG_LABEL, QUADRANT_TEXT, fmt, people, type Indicator, type Scored } from "@/lib/engine";
+import { KEYS, LONG_LABEL, NO_CHANGE, QUADRANT_TEXT, fmt, people, scenarioOutcome, type Indicator, type Scenario, type Scored } from "@/lib/engine";
+import { AnimatedNumber } from "@/components/motion";
 import { buildFacts, briefMarkdown } from "@/lib/brief";
 import { useEngine } from "@/lib/store";
 import { Card, CardTitle, ComponentWord, Source, TierPill } from "@/components/ui";
@@ -98,13 +99,13 @@ export function CountryView({ iso }: { iso: string }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
+        <Card className="enter lg:col-span-7">
           <p className="text-[13px] text-muted">{c.region}, {c.income}</p>
           <h1 className="display mt-1 text-[40px] md:text-[54px]">{c.name}</h1>
           {c.score !== null ? (
             <>
               <div className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-3">
-                <span className="num text-[64px] font-medium leading-[0.9] tracking-[-0.04em]">{c.score.toFixed(1)}<span className="text-[20px] text-faint"> / 100</span></span>
+                <span className="text-[64px] font-medium leading-[0.9] tracking-[-0.04em]"><AnimatedNumber value={c.score} /><span className="num text-[20px] text-faint"> / 100</span></span>
                 <div className="pb-1.5"><TierPill tier={c.tier} /><p className="mt-1.5 text-[13.5px] text-muted">Rank <b className="text-ink">{c.rank}</b> of {scored.filter((x) => x.score !== null).length}</p></div>
               </div>
               <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-ink/85">
@@ -120,7 +121,7 @@ export function CountryView({ iso }: { iso: string }) {
           )}
           {c.quality && <p className="mt-4 flex gap-2 rounded-2xl bg-butter px-4 py-3 text-[13px]"><Warning size={18} className="shrink-0" />Check the data: {c.quality}</p>}
         </Card>
-        <Card className="lg:col-span-5">
+        <Card className="enter lg:col-span-5" style={{ "--i": 1 } as React.CSSProperties}>
           <CardTitle title="What the score is made of" note="Points each component adds to the score." />
           {c.score !== null ? <ContributionBars c={c} /> : <p className="text-[13.5px] text-muted">No score to break down.</p>}
           {quad && (
@@ -132,7 +133,9 @@ export function CountryView({ iso }: { iso: string }) {
         </Card>
       </div>
 
-      <Card>
+      {c.score !== null && <ScenarioCard c={c} />}
+
+      <Card className="enter">
         <CardTitle title="The evidence" note="Latest value reported since 2012, with its year. Nothing is estimated or filled in." />
         <div className="grid gap-4 md:grid-cols-3">
           <Evidence title="Score inputs, challenge dataset" rows={[
@@ -164,7 +167,7 @@ export function CountryView({ iso }: { iso: string }) {
           <CardTitle title="Girls and boys" note="Latest year per measure." />
           {gender.length ? <PairBars rows={gender} /> : <p className="text-[13.5px] text-muted">No figures by sex are available.</p>}
         </Card>
-        <Card className="lg:col-span-7">
+        <Card className="enter lg:col-span-7">
           <CardTitle title="Over time">
             {!!measures.length && (
               <select value={measures.includes(measure) ? measure : measures[0]} onChange={(e) => setMeasure(e.target.value)} aria-label="Measure"
@@ -184,7 +187,7 @@ export function CountryView({ iso }: { iso: string }) {
         <h2 className="mb-4 px-1 text-[22px] font-semibold tracking-[-0.03em]">What to do first</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {actions.map((a) => (
-            <article key={a.title} className="card p-6">
+            <article key={a.title} className="card enter p-6">
               <p className="text-[12px] text-faint">{a.category}, {a.sdg}</p>
               <h3 className="mt-1 text-[16px] font-semibold tracking-[-0.01em]">{a.title}</h3>
               <p className="mt-2 text-[13.5px] leading-relaxed text-ink/80">{a.action}</p>
@@ -198,13 +201,15 @@ export function CountryView({ iso }: { iso: string }) {
       {!!peers.length && (
         <Card>
           <CardTitle title="Countries with a similar profile"
-            note="Nearest neighbours on the four score components. Those that raised secondary enrolment fastest are worth learning from." />
+            note="Nearest neighbours on the four score components. Those that raised secondary enrolment fastest are worth learning from.">
+            <Link href={`/app/compare?c=${[iso, ...peers.slice(0, 3).map((p) => p.iso3)].join(",")}`} className="press inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-[13px] font-medium text-white hover:bg-forest-2">Compare side by side <ArrowUpRight size={14} /></Link>
+          </CardTitle>
           {learnFrom?.s && (
             <p className="mb-4 rounded-2xl bg-mint px-4 py-3 text-[14px]">Learn from <b>{learnFrom.s.name}</b>: a similar starting profile, and secondary enrolment rose <span className="num">{learnFrom.nerChange?.toFixed(1)}</span> points over {learnFrom.span}.</p>
           )}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {peers.map((p) => p.s && (
-              <Link key={p.iso3} href={`/app/country/${p.iso3}`} className="tile group bg-canvas/70 p-4 transition-colors hover:bg-canvas">
+              <Link key={p.iso3} href={`/app/country/${p.iso3}`} className="tile lift group bg-canvas/70 p-4 hover:bg-canvas">
                 <div className="flex items-start justify-between gap-2"><span className="text-[14px] font-medium">{p.s.name}</span><ArrowUpRight size={15} className="text-faint group-hover:text-ink" /></div>
                 <div className="num mt-2 text-[22px]">{p.s.score?.toFixed(1)}</div>
                 <div className="mt-1 text-[12px] text-muted">{p.nerChange !== null ? `${p.nerChange > 0 ? "+" : ""}${p.nerChange.toFixed(1)} pts enrolment, ${p.span}` : "No enrolment trend"}</div>
@@ -251,3 +256,83 @@ export function CountryView({ iso }: { iso: string }) {
   );
 }
 
+
+const LEVERS: { key: keyof Scenario; label: string; unit: string; step: number; max: (c: Scored) => number; needs: string; probe: number; probeLabel: string }[] = [
+  { key: "oos", label: "Cut the out-of-school rate by", unit: " pts", step: 1, max: (c) => Math.floor(c.ind.oos_rate_pct?.v ?? 0), needs: "oos_rate_pct", probe: 10, probeLabel: "10 points fewer out of school" },
+  { key: "lays", label: "Add learning-adjusted years", unit: " yrs", step: 0.1, max: (c) => Math.round(Math.max(0, Math.min(4, 14 - (c.ind.lays?.v ?? 14))) * 10) / 10, needs: "lays", probe: 1, probeLabel: "1 more year of effective learning" },
+  { key: "gapClose", label: "Close the gender gap by", unit: "%", step: 0.05, max: () => 1, needs: "gender_gap_pp", probe: 0.5, probeLabel: "Half the gender gap closed" },
+  { key: "ner", label: "Raise secondary enrolment by", unit: " pts", step: 1, max: (c) => Math.floor(100 - (c.ind.ner_secondary?.v ?? 100)), needs: "ner_secondary", probe: 10, probeLabel: "10 points more secondary enrolment" },
+];
+
+function ScenarioCard({ c }: { c: Scored }) {
+  const { scored, weights } = useEngine();
+  const [s, setS] = useState<Scenario>(NO_CHANGE);
+  const out = scenarioOutcome(scored, c, s, weights);
+  const changed = JSON.stringify(s) !== JSON.stringify(NO_CHANGE);
+  const levers = LEVERS.filter((l) => c.ind[l.needs] && l.max(c) > 0);
+  const ranking = levers.map((l) => {
+    const probe = { ...NO_CHANGE, [l.key]: Math.min(l.probe, l.max(c)) };
+    return { l, drop: (c.score ?? 0) - (scenarioOutcome(scored, c, probe, weights).score ?? 0) };
+  }).sort((a, b) => b.drop - a.drop);
+  const best = ranking[0];
+  const show = (l: (typeof LEVERS)[number], v: number) =>
+    l.key === "gapClose" ? `${Math.round(v * 100)}%` : `${l.key === "lays" ? v.toFixed(1) : v}${l.unit}`;
+  const moved = out.rank && c.rank ? out.rank - c.rank : 0;
+  return (
+    <section className="card enter overflow-hidden" style={{ "--i": 2 } as React.CSSProperties} aria-labelledby="whatif">
+      <div className="grid lg:grid-cols-12">
+        <div className="p-7 lg:col-span-7">
+          <h2 id="whatif" className="text-[19px] font-semibold tracking-[-0.025em]">What would change the ranking?</h2>
+          <p className="mt-1 max-w-[60ch] text-[13.5px] leading-relaxed text-muted">Move a lever to test an improvement. The score is recomputed with the same method and weights, and every other country stays as reported.</p>
+          <div className="mt-6 space-y-6">
+            {levers.map((l) => (
+              <label key={l.key} className="block">
+                <span className="mb-2 flex items-center justify-between text-[13.5px]"><span>{l.label}</span><span className="num text-muted">{show(l, s[l.key])}</span></span>
+                <input type="range" className="weight w-full" min={0} max={l.max(c)} step={l.step} value={s[l.key]}
+                  onChange={(e) => setS((x) => ({ ...x, [l.key]: Number(e.target.value) }))} aria-label={l.label} />
+              </label>
+            ))}
+          </div>
+          {!levers.length && <p className="mt-4 text-[13.5px] text-muted">No score inputs have data, so there is nothing to simulate.</p>}
+          <button type="button" onClick={() => setS(NO_CHANGE)} disabled={!changed}
+            className="press mt-6 rounded-full border border-rule px-4 py-2 text-[13px] font-medium enabled:hover:bg-canvas disabled:opacity-40">Reset levers</button>
+        </div>
+        <div className="flex flex-col justify-between gap-6 bg-forest-tint/60 p-7 lg:col-span-5">
+          <div aria-live="polite">
+            <p className="text-[13px] text-muted">{changed ? "With these changes" : "Today"}</p>
+            <div className="mt-2 flex items-end gap-3">
+              <AnimatedNumber value={out.score} className="text-[56px] font-medium leading-none tracking-[-0.04em]" />
+              <span className="pb-1.5 text-[15px] text-faint">/ 100</span>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[13.5px]">
+              <TierPill tier={out.tier} />
+              <span>Rank <b className="num">{out.rank ?? "n/a"}</b>{changed && c.rank ? <span className="text-muted"> (now {c.rank})</span> : null}</span>
+            </div>
+            {changed && c.score !== null && out.score !== null && (
+              <p className="mt-4 text-[14px] leading-relaxed">
+                The score falls by <b className="num">{(c.score - out.score).toFixed(1)}</b> points
+                {moved > 0 ? <>, and {c.name} would move {moved} {moved === 1 ? "place" : "places"} down the priority list</> : <>, though {c.name} would keep its rank</>}.
+              </p>
+            )}
+          </div>
+          {best && best.drop > 0 && (
+            <div className="rounded-2xl bg-surface p-4">
+              <p className="text-[12.5px] text-muted">Score change for a comparable push on each lever</p>
+              <ul className="mt-2 space-y-1.5">
+                {ranking.map(({ l, drop }, i) => (
+                  <li key={l.key} className="flex items-center justify-between gap-3 text-[13px]">
+                    <span className={i === 0 ? "font-medium" : "text-ink/75"}>{l.probeLabel}</span>
+                    <span className="num shrink-0">{drop > 0.05 ? `-${drop.toFixed(1)}` : <span className="text-faint">no change yet</span>}</span>
+                  </li>
+                ))}
+              </ul>
+              {ranking.some((r) => r.drop <= 0.05) && (
+                <p className="mt-3 text-[11.5px] leading-relaxed text-faint">&ldquo;No change yet&rdquo; means {c.name} is still beyond the most extreme 5% of countries on that measure after this push, where the score is capped. A bigger improvement is needed before it registers.</p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

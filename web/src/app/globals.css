@@ -62,6 +62,37 @@ input[type="range"].weight::-webkit-slider-thumb { -webkit-appearance: none; wid
 input[type="range"].weight::-moz-range-thumb { width: 14px; height: 14px; border-radius: 999px; background: var(--color-forest);
   border: 3px solid var(--color-surface); cursor: pointer; }
 
+
+/* ------------------------------------------------------------------ motion system
+   Curves and durations follow the animate skill: strong ease-out for entering, UI motion under 300ms,
+   transform/opacity only, hover motion gated to fine pointers, reduced motion keeps fades and drops movement. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* staggered entrance for page sections (spatial consistency on first paint) */
+@keyframes enter-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes enter-fade { from { opacity: 0; } to { opacity: 1; } }
+.enter { animation: enter-up 420ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* press feedback on every actionable control */
+.press { transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease, box-shadow 200ms ease; }
+.press:active { transform: scale(0.97); }
+
+/* hover lift for clickable cards and tiles, fine pointers only */
+.lift { transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(17 22 19 / 0.05), 0 22px 48px -20px rgb(17 22 19 / 0.28); }
+}
+
+/* map regions: colour eases when weights change, hover dims */
+.region { transition: fill 240ms ease, opacity 150ms ease; }
+
+/* bar fills grow from the left when values change (transform only) */
+.bar-fill { transform-origin: left center; transition: transform 260ms var(--ease-out); }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .enter { animation-name: enter-fade; animation-duration: 200ms; }
+  .press:active, .lift:hover { transform: none; }
 }

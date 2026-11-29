@@ -78,7 +78,12 @@ def main() -> None:
                        "span": p.ner_change_span if isinstance(p.ner_change_span, str) else None} for p in pr.itertuples()],
         })
 
+    # Normalisation bounds (5th / 95th percentile of each raw component) so the web app's what-if tool
+    # rescales a changed indicator exactly the way scoring.py does.
+    bounds = {k: [round(float(scored[f"raw_{k}"].quantile(0.05)), 6), round(float(scored[f"raw_{k}"].quantile(0.95)), 6)]
+              for k in COMPONENTS}
     meta = {
+        "bounds": bounds,
         "generated": date.today().isoformat(),
         "defaultWeights": DEFAULT_WEIGHTS,
         "minComponents": MIN_COMPONENTS,

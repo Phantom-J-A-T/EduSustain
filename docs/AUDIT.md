@@ -198,3 +198,51 @@ Phantom replaced the Streamlit dashboard with a Plotly Dash workbench on `main`.
 
 The Dash app was checked against the updated engine: all 7 tabs render, with no server or browser errors. The Python
 suite now has 18 tests. The web app's own checks are the production build, lint, type checks and the score parity check.
+
+## 10. Functionality, UX-flow and layout audit (pre-submission)
+
+Feedback from the team: the app "felt like it had zero functionality". The audit was a walk through every page in the
+browser, an interactive-element inventory, and an automated overflow scan at 1024, 768 and 390 px.
+
+### Why it felt static
+
+| # | Finding | Fix |
+|---|---|---|
+| U1 | No way to find a specific country except a 217-item dropdown | Country search (combobox) in the app bar and the landing hero. Press `/` from anywhere; arrow keys and Enter work. |
+| U2 | Controls hidden behind unlabelled rail icons; weights only reachable from an icon | Labelled **Weights** and **Compare** buttons in the app bar; "Change the weights" links on Overview and Rankings; custom-weights badge |
+| U3 | Nothing visibly responded to input; numbers and bars jumped | Animated numbers, the ranked list reorders with a layout animation when weights change, bars rescale from the left, the rail indicator slides, page transitions, staggered entrances, press feedback |
+| U4 | No compare view (the Streamlit and Dash versions had one) | `/app/compare?c=TCD,NER,GHA`: up to 4 countries, score cards, drivers, evidence table, trend overlay, shareable URL |
+| U5 | No decision tool, only reading | **What-if simulator** on every scored country: 4 levers recompute the score, tier and rank with the Python normalisation (parity-checked), plus a ranking of which lever moves the score most |
+| U6 | Overview offered no next step | Four action tiles: download the top brief, test a what-if, compare the top 3, change the weights |
+
+### Accessibility and layout
+
+| # | Finding | Fix |
+|---|---|---|
+| A1 | Priority-ladder buttons had no accessible name | `aria-label` with country, rank and score |
+| A2 | Country page overflowed at 768 px (+31 px) and 390 px (+289 px) | Charts start at 320 px, cards are `min-w-0`, charts clip horizontally only |
+| A3 | Resources overflowed at 1024 px (+47 px) | Same fix |
+| A4 | Landing tile pushed past the edge at 1024 px | Positioned inside the grid below xl |
+| A5 | Mobile bottom bar overflowed with 9 buttons | Weights moved to the app bar on phones |
+| A6 | Weights panel covered content and only closed with its X | Closes on Escape or an outside click |
+| A7 | What-if levers showed "0.0" for extreme countries | Explained in place: the country is beyond the 95th-percentile cap, so a larger push is needed |
+
+The overflow scan was re-run after the fixes: no overflow at 1024, 768 or 390 px on any page.
+
+### Motion system
+
+Built to the animate skill:
+- strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)` for entrances and ease-in-out for on-screen moves;
+- UI motion between 140 and 300 ms;
+- transform and opacity only;
+- hover motion gated to fine pointers;
+- reduced motion keeps the fades and drops all movement.
+
+The country search does not animate, because it is opened from the keyboard many times a session.
+
+### Checks after the fixes
+
+- The production build passes, generating 230 static pages.
+- TypeScript and ESLint are clean.
+- Both parity checks pass (scores and what-if).
+- All 18 Python tests pass.
