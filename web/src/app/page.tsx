@@ -150,7 +150,7 @@ export default function Landing() {
               <h2 className="display text-[34px] md:text-[44px]">Every number has a year and a source.</h2>
               <p className="mt-5 max-w-[44ch] text-[15.5px] leading-relaxed text-muted">The score uses only the 10alytics challenge dataset. Verified outside data adds recency and the AI lens, and is never mixed into the score. Gaps are reported, never filled in.</p>
               <div className="mt-8 grid grid-cols-2 gap-4">
-                <div className="tile bg-surface p-5 shadow-[var(--shadow-float)]"><div className="num text-[30px]">31</div><p className="mt-1 text-[13px] text-muted">automated tests on the engine and every page</p></div>
+                <div className="tile bg-surface p-5 shadow-[var(--shadow-float)]"><div className="num text-[30px]">18</div><p className="mt-1 text-[13px] text-muted">automated tests on the scoring engine and data</p></div>
                 <div className="tile bg-surface p-5 shadow-[var(--shadow-float)]"><div className="num text-[30px]">0.1</div><p className="mt-1 text-[13px] text-muted">max score gap between the web app and the Python engine</p></div>
               </div>
             </Reveal>

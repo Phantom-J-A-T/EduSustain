@@ -1,8 +1,8 @@
 pandas>=2.2
 numpy>=1.26
-streamlit>=1.50
+dash>=2.17
 plotly>=5.20
 requests>=2.31
 pillow>=10.0
-# Optional: AI-written summary in the country brief (needs ANTHROPIC_API_KEY or `ant auth login`)
+# Optional: AI summary in src/brief.py (the web app uses Groq instead; see web/)
 anthropic>=2.0

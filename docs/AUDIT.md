@@ -189,3 +189,12 @@ floating sidebar", "world map dashboard"), Awwwards (Data Visualization, includi
 - The parity check passes (max difference 0.1).
 - All 31 Python tests pass.
 - A live Groq summary was tested on Chad: 3 paragraphs of about 140 words, figures with years, the correct out-of-school definition.
+
+## 9. Merge with the Dash workbench
+
+Phantom replaced the Streamlit dashboard with a Plotly Dash workbench on `main`. The team kept his version:
+- `dashboard/` is his Dash app.
+- The redesigned Streamlit files and their 13 headless page tests were removed.
+
+The Dash app was checked against the updated engine: all 7 tabs render, with no server or browser errors. The Python
+suite now has 18 tests. The web app's own checks are the production build, lint, type checks and the score parity check.

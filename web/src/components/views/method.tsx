@@ -44,7 +44,7 @@ export function MethodView() {
             <div><dt className="font-medium">Similar countries</dt><dd className="text-ink/75">Nearest neighbours on the four components, with each neighbour&apos;s progress in secondary enrolment since 2010.</dd></div>
             <div><dt className="font-medium">AI-era lens</dt><dd className="text-ink/75">The score against the IMF AI Preparedness Index sorts countries into four groups, so education plans can account for how ready each economy is for AI.</dd></div>
             <div><dt className="font-medium">Country brief</dt><dd className="text-ink/75">A Markdown brief with every figure, year and source. The optional AI summary is written by an open-weight model on Groq from those figures only, and the page says so.</dd></div>
-            <div><dt className="font-medium">Checked twice</dt><dd className="text-ink/75">The Python engine is covered by 31 tests, and a parity check confirms this web app reproduces its scores to within 0.1 points.</dd></div>
+            <div><dt className="font-medium">Checked twice</dt><dd className="text-ink/75">The Python engine is covered by 18 tests, and a parity check confirms this web app reproduces its scores to within 0.1 points.</dd></div>
           </dl>
         </Card>
       </div>
