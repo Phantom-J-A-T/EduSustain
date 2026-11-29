@@ -10,15 +10,18 @@ including resource-efficiency actions (SDG 12).
 
 ## Quick start
 
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run dashboard/app.py
+python dashboard/app.py
 ```
 
+On Windows, create and activate the environment with `python -m venv .venv` and
+`.venv\Scripts\Activate.ps1` before installing requirements.
+
 All data is committed, so the app runs offline. The world map needs internet to load its map shapes.
-After editing anything in `src/`, restart Streamlit, because it does not always hot-reload helper modules.
+Open http://127.0.0.1:8050 after starting the app. After editing anything in `src/`, restart the dashboard.
 
 To refresh the World Bank supplementary data and rebuild the processed table:
 
@@ -73,7 +76,7 @@ src/
   recommendations.py    rule-based, evidence-linked interventions
   optimization.py       capped proportional budget allocation (illustrative)
 dashboard/
-  app.py                Streamlit app (7 tabs)
+  app.py                Plotly Dash app (7 tabs)
   components.py         Plotly charts
 notebooks/              exploration notebook (Phase 1–5 workspace setup)
 metadata/               dataset inventory
