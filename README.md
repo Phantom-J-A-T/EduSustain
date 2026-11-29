@@ -19,6 +19,13 @@ including resource-efficiency actions (SDG 12).
 The **Python engine** (`src/`) produces every number. `python src/export_web.py` hands its output to the web app.
 `npm run parity` (in `web/`) confirms the browser reproduces the Python scores to within 0.1 points.
 
+### Deploying on Vercel
+
+The root `vercel.json` configures two services: the Next.js web app is public at `/`, and the Dash analyst
+workbench is public at `/dashboard/`. The dashboard keeps its normal `/` path when run locally and uses the
+`/dashboard/` prefix on Vercel. The services currently do not call each other, so no service bindings are needed.
+Set `GROQ_API_KEY` in the Vercel project environment to enable AI summaries.
+
 ## Quick start: web app
 
 ```bash

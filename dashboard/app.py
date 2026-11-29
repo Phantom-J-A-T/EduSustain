@@ -4,6 +4,7 @@ Run: python dashboard/app.py
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -41,11 +42,15 @@ TREND_INDICATORS = {
     "pupil_teacher_ratio_primary": "Pupil-teacher ratio, primary [World Bank]",
 }
 
+pathname_prefix = "/dashboard/" if os.environ.get("VERCEL") == "1" else "/"
+
 app = Dash(
     __name__,
     title="Edustain",
     update_title="Updating Edustain…",
     assets_folder=str(ROOT / "dashboard" / "assets"),
+    requests_pathname_prefix=pathname_prefix,
+    routes_pathname_prefix=pathname_prefix,
 )
 server = app.server
 
