@@ -53,7 +53,7 @@ def recommend(row: pd.Series) -> list[Recommendation]:
                 "Access", "Targeted school access interventions",
                 "Prioritise school places, safe transport and conditional cash transfers in the districts with the "
                 "most out-of-school children; pair with community enrolment drives.",
-                f"Out-of-school rate {_fmt(row, 'oos_rate_pct')}{count}.", "SDG 4.1 / 10", 1))
+                f"Out-of-school rate {_fmt(row, 'oos_rate_pct')}{count}.", "SDG 4.1, 10", 1))
     else:
         recs.append(_gap("out-of-school children"))
 
@@ -84,7 +84,7 @@ def recommend(row: pd.Series) -> list[Recommendation]:
             recs.append(Recommendation(
                 "Gender", f"Gender-inclusive enrolment initiative ({behind} behind)", action,
                 f"Net enrolment, {level}: {detail}gap {abs(gap):.1f} pp ({int(row['gender_gap_pp_year'])}).",
-                "SDG 4.5 / 5", 2))
+                "SDG 4.5, 5", 2))
     else:
         recs.append(_gap("sex-disaggregated enrolment"))
 
@@ -110,12 +110,12 @@ def recommend(row: pd.Series) -> list[Recommendation]:
     # --- Teachers & materials (SDG 12) — World Bank context -------------------
     if _has(row, "pupil_teacher_ratio_primary") and row["pupil_teacher_ratio_primary"] > PTR_HIGH:
         recs.append(Recommendation(
-            "Teachers", "Teacher deployment + shared, reusable learning materials",
+            "Teachers", "Teacher deployment and reusable learning materials",
             "Recruit and redeploy teachers to over-crowded schools. Because each teacher serves large classes, "
             "durable textbook pools (school-owned, re-issued yearly) and open educational resources stretch the "
             "materials budget further than single-use workbooks.",
             f"Pupil-teacher ratio {_fmt(row, 'pupil_teacher_ratio_primary', unit=':1', digits=0)} (World Bank).",
-            "SDG 4.c / 12.5", 2))
+            "SDG 4.c, 12.5", 2))
 
     # --- Financing & resource efficiency (SDG 12) — World Bank context ---------
     if _has(row, "edu_spend_gdp_pct") and row["edu_spend_gdp_pct"] < SPEND_LOW:
@@ -124,7 +124,7 @@ def recommend(row: pd.Series) -> list[Recommendation]:
             "Public education spending is below the 4% of GDP benchmark. Protect the budget, and make each unit "
             "go further: multi-year textbook reuse and rental schemes, pooled procurement, and digital OER "
             "instead of annual reprints.",
-            f"Education spending {_fmt(row, 'edu_spend_gdp_pct', unit='% of GDP')} (World Bank).", "SDG 4 / 12.7", 2))
+            f"Education spending {_fmt(row, 'edu_spend_gdp_pct', unit='% of GDP')} (World Bank).", "SDG 4, 12.7", 2))
 
     # --- Sustainability education: always a data gap in this dataset ---------
     recs.append(Recommendation(
@@ -132,7 +132,7 @@ def recommend(row: pd.Series) -> list[Recommendation]:
         "No internationally comparable country-level measure of sustainability or climate education is included in "
         "this dataset (SDG 4.7.1 / 12.8.1 reporting is sparse). Conduct a curriculum review before allocating "
         "resources; Edustain does not assume a gap where none is measured.",
-        "Data gap: not measured.", "SDG 4.7 / 12.8 / 13.3", 3))
+        "Data gap: not measured.", "SDG 4.7, 12.8, 13.3", 3))
 
     return sorted(recs, key=lambda r: r.priority)
 

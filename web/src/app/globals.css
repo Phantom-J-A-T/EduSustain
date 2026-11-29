@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/*
+  Edustain design tokens.
+  Direction (from Dribbble / Awwwards / Cosmos research, Nov 2026): soft sage canvas, floating white surfaces with
+  generous radii, a floating pill rail, pastel tinted tiles, forest ink as the brand colour and one signal coral
+  reserved for "priority". Data colours are validated for colour-vision deficiency (dataviz validator).
+  Shape lock: surfaces 28px, inner tiles 20px, controls pill, data marks 4px.
+*/
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-canvas: #eef1ec;
+  --color-surface: #fbfcfa;
+  --color-ink: #111613;
+  --color-muted: #59625d;
+  --color-faint: #8a938d;
+  --color-rule: #dfe5de;
+  --color-forest: #12302a;
+  --color-forest-2: #1d4a3f;
+  --color-forest-tint: #dceae2;
+  --color-coral: #ee5d36;
+  --color-coral-ink: #b23a17;
+  --color-coral-tint: #fde4da;
+  --color-mint: #d9eee3;
+  --color-peach: #fce3d6;
+  --color-lilac: #e5e1fa;
+  --color-butter: #f5eac4;
+
+  /* score components (validated categorical, adjacent CVD dE >= 10) */
+  --color-c-e: #008f8c;
+  --color-c-l: #ee5d36;
+  --color-c-g: #7059dd;
+  --color-c-a: #c28a00;
+
+  --radius-card: 28px;
+  --radius-tile: 20px;
+
+  --shadow-float: 0 1px 2px rgb(17 22 19 / 0.04), 0 14px 40px -18px rgb(17 22 19 / 0.18);
+  --shadow-rail: 0 1px 2px rgb(17 22 19 / 0.05), 0 18px 44px -16px rgb(17 22 19 / 0.22);
+}
+
+html { background: var(--color-canvas); color: var(--color-ink); }
+body { font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-coral-tint); color: var(--color-ink); }
+
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.display { letter-spacing: -0.04em; line-height: 1.02; font-weight: 600; }
+
+.card { background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-float); }
+.tile { border-radius: var(--radius-tile); }
+
+/* visible keyboard focus everywhere */
+:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; border-radius: 12px; }
+
+/* range input styled to the brand */
+input[type="range"].weight { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px;
+  background: var(--color-rule); }
+input[type="range"].weight::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 999px;
+  background: var(--color-forest); border: 3px solid var(--color-surface); box-shadow: 0 1px 4px rgb(0 0 0 / .25); cursor: pointer; }
+input[type="range"].weight::-moz-range-thumb { width: 14px; height: 14px; border-radius: 999px; background: var(--color-forest);
+  border: 3px solid var(--color-surface); cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

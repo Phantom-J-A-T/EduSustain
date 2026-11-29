@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "worldbank"
 
 API = "https://api.worldbank.org/v2"
-YEARS = "2000:2023"
+YEARS = "2000:2024"
 
 # code -> short column name used everywhere else in the project
 INDICATORS = {
@@ -33,6 +33,14 @@ INDICATORS = {
     "SE.XPD.TOTL.GD.ZS": "edu_spend_gdp_pct",       # Government expenditure on education (% of GDP)
     "SE.PRM.ENRL.TC.ZS": "pupil_teacher_ratio_primary",
     "NY.GDP.PCAP.CD": "gdp_per_capita_usd",
+    # Latest-signal cross-checks (more recent than the provided files; shown beside them, never mixed in)
+    "SE.LPV.PRIM": "learning_poverty_pct",          # Learning poverty (World Bank / UIS)
+    "SE.SEC.CMPT.LO.ZS": "lowsec_completion_pct",   # Lower-secondary completion rate (UIS)
+    "SE.SEC.CMPT.LO.FE.ZS": "lowsec_completion_female_pct",
+    "SE.SEC.CMPT.LO.MA.ZS": "lowsec_completion_male_pct",
+    # AI-era workforce lens
+    "SL.UEM.NEET.ZS": "youth_neet_pct",             # Youth not in education, employment or training (ILO)
+    "IT.NET.USER.ZS": "internet_users_pct",         # Individuals using the Internet (ITU)
 }
 
 

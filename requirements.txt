@@ -1,4 +1,8 @@
 pandas>=2.2
 numpy>=1.26
-streamlit>=1.40
+streamlit>=1.50
 plotly>=5.20
+requests>=2.31
+pillow>=10.0
+# Optional: AI-written summary in the country brief (needs ANTHROPIC_API_KEY or `ant auth login`)
+anthropic>=2.0

@@ -6,8 +6,11 @@ Core data (data/raw/provided/, from the 10alytics "Education Track" Drive folder
     gender_edu_gap.csv            net enrolment rates (primary, secondary) and tertiary gross enrolment, by sex
     basic_edu_share.csv           share of the adult population with no / some formal education (Wittgenstein / OECD)
 
-Supplementary (data/raw/worldbank/, from src/fetch_worldbank.py):
-    school-age populations (to turn counts into rates) and context indicators (spending, pupil-teacher ratio, GDP).
+Supplementary, verified outside sources:
+    data/raw/worldbank/  (src/fetch_worldbank.py) school-age populations (to turn counts into rates); context
+                         (spending, pupil-teacher ratio, GDP); latest-signal cross-checks (learning poverty,
+                         lower-secondary completion); AI-era lens (youth NEET, internet use)
+    data/raw/imf/        (src/fetch_imf.py) IMF AI Preparedness Index and its four sub-indices
 """
 from __future__ import annotations
 
@@ -18,7 +21,11 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 PROVIDED = ROOT / "data" / "raw" / "provided"
 WB = ROOT / "data" / "raw" / "worldbank"
+IMF = ROOT / "data" / "raw" / "imf"
 PROCESSED = ROOT / "data" / "processed"
+
+# The World Bank API returns a few endonyms or awkward forms; use the common English names in the UI.
+NAME_FIXES = {"Naoero": "Nauru", "Turkiye": "Türkiye", "Viet Nam": "Vietnam"}
 
 # Only values reported in this window count as "current". Older values are ignored, not carried forward.
 MIN_YEAR = 2012
@@ -49,6 +56,7 @@ PROVIDED_COLUMNS = {
 def load_countries() -> pd.DataFrame:
     c = pd.read_csv(WB / "countries.csv")
     c["iso3"] = c["iso3"].str.upper().str.strip()
+    c["country"] = c["country"].replace(NAME_FIXES)
     return c
 
 
@@ -96,9 +104,19 @@ def add_derived(long: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([long, derived], ignore_index=True)
 
 
+def load_imf_long() -> pd.DataFrame:
+    path = IMF / "aipi_long.csv"
+    if not path.exists():
+        return pd.DataFrame(columns=["iso3", "indicator", "year", "value", "source"])
+    imf = pd.read_csv(path)
+    imf["iso3"] = imf["iso3"].str.upper().str.strip()
+    imf["source"] = "imf"
+    return imf
+
+
 def build_timeseries() -> pd.DataFrame:
     countries = load_countries()
-    long = pd.concat([load_provided_long(), load_worldbank_long()], ignore_index=True)
+    long = pd.concat([load_provided_long(), load_worldbank_long(), load_imf_long()], ignore_index=True)
     long = long[long["iso3"].isin(countries["iso3"])].drop_duplicates(["iso3", "indicator", "year"])
     long = add_derived(long)
     return long.merge(countries[["iso3", "country", "region"]], on="iso3", how="inner")

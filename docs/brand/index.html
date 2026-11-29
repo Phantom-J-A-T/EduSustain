@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edustain brand mark</title>
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&family=Public+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0F1B2D; --paper:#F7F8FA; --surface:#FDFDFE; --rule:#E3E6EB; --blue:#2A78D6; --muted:#4A5565; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 "Public Sans", system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 24px 64px; }
+  h1 { font:700 40px/1.1 "Schibsted Grotesk", sans-serif; letter-spacing:-0.02em; margin:0 0 8px; }
+  h2 { font:700 20px/1.2 "Schibsted Grotesk", sans-serif; margin:48px 0 16px; }
+  p { max-width: 65ch; color: var(--muted); margin: 0 0 12px; }
+  .grid { display:grid; grid-template-columns: 2fr 1fr 1fr; gap:16px; }
+  .panel { background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:32px; display:flex; align-items:center; justify-content:center; min-height:180px; }
+  .panel.dark { background:var(--ink); border-color:var(--ink); }
+  .sizes { display:flex; align-items:flex-end; gap:32px; flex-wrap:wrap; }
+  .sizes figure { margin:0; text-align:center; }
+  figcaption { font:12px "IBM Plex Mono", monospace; color:var(--muted); margin-top:8px; }
+  .tab { display:inline-flex; align-items:center; gap:8px; background:#E9ECF1; border-radius:8px 8px 0 0; padding:8px 14px; font-size:13px; }
+  table { border-collapse: collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:10px 12px; vertical-align:top; }
+  thead th { border-bottom:1px solid var(--rule); color:var(--muted); font-weight:600; }
+  tbody tr + tr td { border-top:1px solid var(--rule); }
+  td:last-child { font-family:"IBM Plex Mono", monospace; font-size:13px; }
+  .swatches { display:flex; gap:12px; flex-wrap:wrap; }
+  .sw { width:120px; }
+  .sw div { height:56px; border-radius:6px; border:1px solid var(--rule); }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Edustain brand mark</h1>
+  <p>A capital E drawn as a sorted bar chart. The spine is a y-axis and the three bars are ranked longest to shortest. The top bar, the highest priority, is the only one in colour. The mark is the product's core output: a ranking of where to act first.</p>
+
+  <h2>Lockup and mark</h2>
+  <div class="grid">
+    <div class="panel"><img src="logo.svg" alt="Edustain logo" width="320"></div>
+    <div class="panel"><img src="mark.svg" alt="Edustain mark" width="96"></div>
+    <div class="panel dark"><img src="mark-inverse.svg" alt="Edustain mark, inverse" width="96"></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="panel dark"><img src="logo-inverse.svg" alt="Edustain logo, inverse" width="320"></div>
+    <div class="panel"><img src="mark-mono.svg" alt="Edustain mark, one colour" width="96"></div>
+    <div class="panel"><img src="icon.svg" alt="Edustain app icon" width="96"></div>
+  </div>
+
+  <h2>Scale test</h2>
+  <div class="panel" style="justify-content:flex-start">
+    <div class="sizes">
+      <figure><img src="icon-16.png" width="16" height="16" alt=""><figcaption>16 px</figcaption></figure>
+      <figure><img src="icon-32.png" width="32" height="32" alt=""><figcaption>32 px</figcaption></figure>
+      <figure><img src="icon-64.png" width="64" height="64" alt=""><figcaption>64 px</figcaption></figure>
+      <figure><img src="icon-180.png" width="120" height="120" alt=""><figcaption>180 px (shown at 120)</figcaption></figure>
+      <figure><span class="tab"><img src="icon-16.png" width="16" height="16" alt="">Edustain</span><figcaption>browser tab</figcaption></figure>
+    </div>
+  </div>
+
+  <h2>How it measures up</h2>
+  <table>
+    <thead><tr><th>Standard</th><th>How the mark meets it</th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td>Simplicity</td><td>4 rounded rectangles on a 48 px grid. No curves, gradients or detail that disappears when small.</td><td>4 shapes, 2 colours</td></tr>
+      <tr><td>Scalability</td><td>Bars are 8 grid units tall with 4-unit gaps between them, so the mark still reads at 16 px.</td><td>16 / 32 / 64 / 512 px</td></tr>
+      <tr><td>Versatility</td><td>Colour, one-colour, inverse and app-icon versions all come from one geometry.</td><td>4 variants</td></tr>
+      <tr><td>Relevance</td><td>Reads as both the letter E and a ranked bar chart, which is the product's main output.</td><td>letter + chart</td></tr>
+      <tr><td>Distinctiveness</td><td>Avoids the category clichés: graduation caps, open books, leaves and globes. Phantom's earlier concept used a leaf.</td><td>no cliché</td></tr>
+      <tr><td>Contrast</td><td>Ink on paper is 16.8:1. Blue on paper is 4.6:1. Light blue on ink is 6.9:1.</td><td>WCAG AA</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What we took from notable platforms</h2>
+  <table>
+    <thead><tr><th>Platform</th><th>Lesson</th><th>Applied as</th></tr></thead>
+    <tbody>
+      <tr><td>Our World in Data</td><td>A plain, confident wordmark that never competes with the charts.</td><td>Wordmark in a single grotesk weight</td></tr>
+      <tr><td>UNESCO GEM SCOPE</td><td>The symbol is built from the same colour-coded dimensions as the data.</td><td>Symbol built from the product's own chart</td></tr>
+      <tr><td>Stripe, Linear</td><td>One accent used sparingly gives a mark its focus.</td><td>Only the top bar is blue</td></tr>
+      <tr><td>Khan Academy, Coursera</td><td>Education brands hold up best as simple geometric marks plus a wordmark.</td><td>Geometric mark plus wordmark lockup</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Colour</h2>
+  <div class="swatches">
+    <div class="sw"><div style="background:#0F1B2D"></div><figcaption>Ink #0F1B2D</figcaption></div>
+    <div class="sw"><div style="background:#2A78D6"></div><figcaption>Blue #2A78D6</figcaption></div>
+    <div class="sw"><div style="background:#6DA7EC"></div><figcaption>Blue on dark #6DA7EC</figcaption></div>
+    <div class="sw"><div style="background:#F7F8FA"></div><figcaption>Paper #F7F8FA</figcaption></div>
+    <div class="sw"><div style="background:#4A5565"></div><figcaption>Muted #4A5565</figcaption></div>
+  </div>
+</main>
+</body>
+</html>

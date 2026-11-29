@@ -1,0 +1,191 @@
+# Edustain audit (pre-redesign)
+
+This audit was done on 29 Nov 2026, before any design changes, against the build on `edustain-shell` at commit `9f130f9`.
+
+**Method**
+- Headless functional tests with Streamlit `AppTest` (10 edge cases).
+- A design-system review using three skills:
+  - frontend-design (studio-level distinctiveness)
+  - design-taste-frontend (anti-slop, AI tells)
+  - ui-ux-pro-max (99 UX rules, WCAG)
+- A data audit.
+- A comparison with 4 reference products.
+- Scoring against the 10alytics judging criteria.
+
+## 1. Judging criteria: where we stand
+
+| Criterion (weight) | Before | Main gap | Action |
+|---|---|---|---|
+| Problem relevance (20%) | 6/10 | Nothing links us to **AI-driven workplace transformation**. Target users are never named in the product. | Add an "AI-era readiness" lens: IMF AI Preparedness Index, youth NEET and internet use against education vulnerability. Name the users (ministry planners, development partners, NGOs) and the job they need done. |
+| Innovation (20%) | 5/10 | A weighted index alone is standard practice, like the HCI and SDG 4 scorecards. | Add 3 things a scorecard doesn't have: (1) rank robustness over 2,000 random weightings, (2) "countries like you that improved" peer learning (nearest neighbours plus trend), (3) a generated country brief, AI-written when a key is set and template-based otherwise. |
+| Technical implementation (20%) | 6/10 | The app works, but has no tests or uncertainty, and gives no visible sign of where AI or ML is used. | Add pytest coverage of scoring and preprocessing, Monte Carlo robustness, kNN peers, and validation flags. All outside data is listed by source and code. |
+| Impact & scalability (20%) | 5/10 | Impact is never quantified, and scaling isn't explained. | Put the real count in the headline: children and youth out of school in priority countries. Pipeline: one command refreshes all sources, and the same method works at sub-national level. |
+| UX & product design (10%) | 4/10 | Generic Streamlit look, emoji navigation, 7 tabs of equal weight with no journey, jargon (NER, LAYS) unexplained. | Top navigation with 6 destinations, a clear Overview → Country → Brief journey, deep links, plain-language labels. |
+| Presentation (10%) | 5/10 | No brand mark or thesis headline, and the demo path isn't obvious. | Logo, a thesis headline built from live numbers, and a one-click country brief for the pitch. |
+
+## 2. Functional and operability audit
+
+All 10 headless scenarios ran without an exception: default load, all weights 0, a single weight, a region with 2 scored countries, high-income filter, unscored country (Nigeria), partly-scored country (Zambia), empty compare, 30-country allocation with a 10% cap, and score-only allocation.
+
+Issues found:
+
+| # | Severity | Issue | Fix |
+|---|---|---|---|
+| F1 | High | With all weights at 0, every country shows "Insufficient data… only 3/4 components", which is false. | Detect zero total weight and say "Set at least one weight above 0". |
+| F2 | High | No deep links: a country view or weighting can't be shared by URL, which hurts the pitch and public engagement. | `st.navigation` pages plus `?country=ISO3` query parameter. |
+| F3 | Medium | The weights sidebar shows on every tab but only matters to scoring. Filters live in the sidebar, away from the charts they affect. | Move weights into the ranking view (with robustness shown next to them). Put filters directly above the charts. |
+| F4 | Medium | The selected country is lost when switching tabs. | Keep it in session state and the URL. |
+| F5 | Medium | The world map loads its shapes from the Plotly CDN, so it fails offline. | Note it in the README, and keep the ranking usable without the map. |
+| F6 | Low | Plotly's mouse-wheel zoom hijacks scrolling on every chart except the map. | Turn off scroll zoom everywhere. Hide the mode bar. |
+| F7 | Low | No country brief or export apart from the ranking CSV. | Country brief download (Markdown) plus CSV. |
+| F8 | Low | Running the whole pipeline takes about 1.5 s per rerun. | Cache the scored table per weight vector. |
+
+## 3. Data audit
+
+- **Core** (provided, 4 files): the data is solid, but **the most recent year is 2019 for out-of-school and 2020 for LAYS.** Nigeria and Kenya are missing from the out-of-school and enrolment files, so neither can be scored.
+- Phantom's bugs (wrong World Bank code, female-only count, filling gaps with 50) were already fixed in `9f130f9`.
+- **Outside data is now allowed.** It's used where it adds something we can measure (recency, coverage, or the AI-workforce lens), always with a source code and a link:
+
+| Indicator | Source and code | Coverage checked |
+|---|---|---|
+| AI Preparedness Index + 4 sub-indices | IMF DataMapper `AI_PI`, `DI`, `HCLMP`, `IEI`, `RE` (Cazzaniga et al., 2024) | 178 countries, 2023 |
+| Youth not in education, employment or training (NEET) | World Bank `SL.UEM.NEET.ZS` (ILO) | 2015 to 2024 |
+| Individuals using the internet | World Bank `IT.NET.USER.ZS` (ITU) | 2015 to 2024 |
+| Learning poverty | World Bank `SE.LPV.PRIM` (UIS / World Bank) | about 110 countries |
+| Lower-secondary completion, total and by sex | World Bank `SE.SEC.CMPT.LO.ZS` / `.FE.ZS` / `.MA.ZS` (UIS) | 185 countries, to 2024 |
+| School-age population, primary and secondary | World Bank `SP.PRM.TOTL.IN`, `SP.SEC.TOTL.IN` (UIS) | already in use |
+
+**Decision:** the vulnerability score stays on the provided challenge dataset, so each component has one consistent definition. Outside data is used in two ways. It powers the new AI-era lens. It also appears as a **"latest signal"** next to each provided value, so planners can see the 2019 picture beside the most recent official figure.
+
+## 4. Design-system audit (current state)
+
+Extracted tokens:
+- Light theme only.
+- Default Streamlit font (Source Sans).
+- Primary `#2a78d6`.
+- Status palette for tiers.
+- Categorical slots 1 to 4 for components.
+- 4 px radius on bars and 10 px on cards: two radius values with no rule tying them together.
+
+| AI tell or standards breach | Where | Count | Verdict |
+|---|---|---|---|
+| Emoji used as icons | Tab labels, page icon, sidebar title | 9 | Remove. Use Material Symbols via `:material/…:`. |
+| Em and en dashes in UI copy | app.py, components.py, recommendations.py | 30 | Remove all of them. |
+| Middle-dot (`·`) separators | Metadata strips | 6 | Ration to at most 1 per line. |
+| Five equal "big number, small label" KPI tiles | Overview | 1 row | Replace with a thesis headline built from live numbers, plus 3 supporting figures. |
+| Default Streamlit chrome | Deploy button, hamburger menu, sidebar | Always visible | Set `toolbarMode=minimal`, use top navigation, hide the sidebar. |
+| Default font | Everywhere | n/a | Custom type: Schibsted Grotesk for display, Public Sans for body, IBM Plex Mono for figures. |
+| No brand mark | Header | n/a | Logo (section 6). |
+| Jargon without explanation | "NER", "LAYS", "pp" | 12+ | Spell terms out on first use, and use tooltips. |
+| Seven tabs of equal weight | Navigation | 7 | 6 destinations in a logical order. |
+| Rotated axis labels | Female vs male chart | 1 | Use horizontal grouped bars. |
+| Chart titles that are labels, not statements | Most charts | 9 | Make titles statements, OWID-style, with the source under each chart. |
+| Decorative dot in the tier pill | Country profile | 1 | Keep: it shows real state and comes with a text label. |
+
+Accessibility:
+- Focus states use Streamlit defaults (fine).
+- Colour is never the only signal: tiers always carry text.
+- Contrast: body `#52514e` on `#fcfcfb` is 7.6:1, which passes.
+- Small metric labels get truncated at 1440 px, which fails `truncation-strategy`.
+
+## 5. Product research: what similar products do well
+
+| Product | Lesson | How we apply it |
+|---|---|---|
+| **UNESCO GEM SCOPE** (education-progress.org) | Each dimension (access, quality, learning, equity, finance) has its own colour, and that colour also highlights the word inside narrative sentences. | Colour-code our 4 components the same way across charts and narrative text. |
+| **Our World in Data Grapher** | Chart titles are statements. Each chart has a definition line, a source and licence footer, a "No data" swatch in the legend, and "What you should know about this indicator" notes. | Statement titles, a source line under every chart, "No data" in the map legend, plain-language indicator notes in Method. |
+| **UNICEF Data** | Real people and a "Last update" stamp, so the data feels accountable. | A data-vintage stamp on every value, and a "Data last refreshed" line in the footer. |
+| **IMF AI Preparedness Index** | Links digital infrastructure, human capital and regulation to AI exposure. | Our AI-era lens: education vulnerability against AI preparedness, to find countries facing both problems at once. |
+| HCI / SDG 4 scorecards | A single composite score with ranks, which invites the question "how sure are you?" | We answer that with rank ranges across 2,000 weightings. |
+
+## 6. Design direction (decided after this audit)
+
+**Design read:** a decision-support data product for ministry planners and development partners, with a trust-first, editorial-data style that leans toward a publication-grade chart system (OWID / SCOPE) rather than a BI dashboard.
+
+**Dials:** variance 4, motion 2, density 6.
+
+**Palette** (cool neutrals, one brand blue; the validated data palette stays as it is):
+- Ink `#0F1B2D`
+- Paper `#F7F8FA`
+- Surface `#FDFDFE`
+- Rule `#E3E6EB`
+- Brand and interactive blue `#2A78D6`
+- Muted text `#4A5565`
+
+**Type:**
+- Schibsted Grotesk for display (a news-publisher grotesk, with restraint).
+- Public Sans for body (USWDS, trust-first).
+- IBM Plex Mono for tabular figures.
+
+**Signature element:** the *priority ladder*. The logo is a capital E drawn as sorted horizontal bars, and the Overview hero shows the live top-5 priority bars in the same form. The brand mark is the product's main output.
+
+**Shape rule:** 6 px on surfaces and inputs, 4 px on data marks. Nothing else.
+
+**Theme:** light only, deliberately. It's a print and projector-friendly policy tool, and the charts are validated for the light surface.
+
+## 7. After the redesign: re-check
+
+These figures were measured on the redesigned build.
+
+| Check | Result |
+|---|---|
+| Automated tests | 31 pass: data integrity, scoring maths, recommendations, analytics, brief safety, and all 6 pages plus edge cases rendered headlessly |
+| F1 (all weights at 0) | Fixed. Every page now says "set at least one weight above 0" |
+| F2 / F4 (deep links, state) | Fixed. `/country?country=ISO3` deep links work, and weights carry across pages |
+| F3 (weights far from charts) | Fixed. Weights sit on the Rankings page, next to the rank-stability view |
+| F6 (scroll hijack) | Fixed. Scroll zoom and the mode bar are off on every chart |
+| F7 (no brief) | Fixed. Markdown country brief, with an optional summary from Claude grounded in the page's figures |
+| Emoji in UI | 9 before, 0 now. Icons are Material Symbols |
+| Em and en dashes in UI copy | 30 before, 0 now |
+| Middle-dot separators | 6 before, 0 now |
+| Brand | Priority-ladder mark, 4 variants, legible at 16 px (`docs/brand/index.html`) |
+| Type | Schibsted Grotesk, Public Sans and IBM Plex Mono through the Streamlit theme |
+| Chart titles | Statements built from live data, with a source line under every chart |
+| Outside data | 13 indicators from the World Bank and IMF, each with a code and URL (`metadata/dataset_inventory.csv`) |
+
+### Criteria after the redesign (team's own estimate)
+
+| Criterion | Before | After | Why |
+|---|---|---|---|
+| Problem relevance | 6 | 8 | Named users, plus an AI-era lens tied to the IMF AI Preparedness Index and youth NEET |
+| Innovation | 5 | 8 | Rank ranges across 2,000 weightings, "learn from" peers, AI-era quadrant, evidence-grounded AI brief |
+| Technical | 6 | 8 | Tests, Monte Carlo sensitivity, kNN peers, validation flags, sourced outside data |
+| Impact & scalability | 5 | 7 | Headline impact count (47.4M children and youth out of school in Critical countries), one-command refresh |
+| UX & product design | 4 | 8 | Six-page journey, deep links, plain-language labels, consistent design system |
+| Presentation | 5 | 8 | Logo, thesis headline, one-click brief for the demo |
+
+### Still open
+
+- A public deployment for the public-engagement vote, for example Streamlit Community Cloud. It needs the team's account.
+- A pitch deck and a rehearsed 2-minute demo.
+- Sub-national data, which would be the strongest next step for impact.
+
+## 8. Second redesign: web app and landing page
+
+The team judged the Streamlit look too dated. Research was done in the browser pane on Dribbble ("analytics dashboard
+floating sidebar", "world map dashboard"), Awwwards (Data Visualization, including Gladeye SOTD) and Cosmos
+("dashboard ui"). The common thread in the strongest work:
+- a floating pill navigation rail;
+- soft sage or grey canvases with white floating cards and 24 to 28 px radii;
+- pastel-tinted stat tiles;
+- one bold warm accent against a deep forest or ink base;
+- product UI presented as the hero, not stock imagery.
+
+| Decision | Choice and why |
+|---|---|
+| Stack | Next.js 16 + Tailwind 4 + Motion + hand-built SVG charts. Streamlit cannot do floating rails, custom type scales or a real landing page. The Python engine still produces every number, and a parity check holds the two to within 0.1 points. |
+| Palette | Sage canvas `#EEF1EC`, forest ink `#12302A` (brand and actions), signal coral `#EE5D36` (priority only), pastel tints. The generic blue is gone. |
+| Data colours | Teal `#008F8C`, coral `#EE5D36`, violet `#7059DD`, ochre `#C28A00`. They pass the dataviz validator (adjacent colour-blind ΔE ≥ 10). The one contrast warning, ochre, is covered by legends and labels. |
+| Map | A sequential "ember" ramp for need, with hatching for not-scored countries (the OWID lesson) |
+| Type | Geist for display (tight tracking) and Geist Mono for figures |
+| Navigation | A floating pill rail modelled on the reference: icon buttons, tinted active state, tooltips, and separate circles for the brief and home. It becomes a bottom bar on phones. |
+| Landing | Split hero with the live priority ladder and floating data tiles; an interactive map; a bento of four real components (rank stability, peers, brief, AI quadrant); sources; a closing call to action |
+| Logo | Same geometry. Recoloured to forest ink, with the coral top bar marking the priority. |
+| AI summary | Groq `openai/gpt-oss-120b` through a server route. The key stays in the git-ignored `.env`. The prompt bans invented figures and targets, and enforces a 120-word limit. |
+
+**Checks:**
+- `next build` passes, producing 229 static pages.
+- ESLint and TypeScript are clean.
+- The parity check passes (max difference 0.1).
+- All 31 Python tests pass.
+- A live Groq summary was tested on Chad: 3 paragraphs of about 140 words, figures with years, the correct out-of-school definition.
