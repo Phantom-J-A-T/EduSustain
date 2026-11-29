@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle, FileText } from "@phosphor-icons/react/dist/ssr";
-import { DEFAULT_WEIGHTS, aiLens, byIso, robustness, scoreAll } from "@/lib/engine";
+import { ArrowRight, ArrowUpRight, CheckCircle, FileText, Recycle } from "@phosphor-icons/react/dist/ssr";
+import { COUNTRIES, DEFAULT_WEIGHTS, aiLens, byIso, people, robustness, scoreAll } from "@/lib/engine";
 import { buildFacts } from "@/lib/brief";
 import { Mark, Wordmark } from "@/components/ui";
 import { HeroLadder, LandingMap, MiniQuadrant, MiniRange, Reveal } from "@/components/landing";
@@ -23,6 +23,11 @@ export default function Landing() {
   const learn = top.peers.filter((p) => (p.nerChange ?? 0) > 2).sort((a, b) => (b.nerChange ?? 0) - (a.nerChange ?? 0))[0];
   const facts = buildFacts(top, robust.get(top.iso3), lens.rows.find((r) => r.iso3 === top.iso3)?.quadrant ?? null, names);
   const rangeRows = s.slice(0, 8);
+  const lensRows = COUNTRIES.filter((c) => c.sdg12?.pupil_years_lost_m !== null && c.sdg12?.pupil_years_lost_m !== undefined);
+  const lostTotal = lensRows.reduce((t, c) => t + (c.sdg12.pupil_years_lost_m ?? 0), 0);
+  const lossTop = [...lensRows].sort((a, b) => (b.sdg12.pupil_years_lost_m ?? 0) - (a.sdg12.pupil_years_lost_m ?? 0)).slice(0, 6);
+  const lossMax = lossTop[0]?.sdg12.pupil_years_lost_m ?? 1;
+  const sdgLead = [...lensRows].filter((c) => c.sdg12.sdg12_rank === 1)[0];
 
   return (
     <div className="relative overflow-x-clip">
@@ -33,6 +38,7 @@ export default function Landing() {
           <div className="hidden items-center gap-7 text-[14px] text-muted md:flex">
             <a href="#how" className="hover:text-ink">How it works</a>
             <a href="#ai" className="hover:text-ink">AI era</a>
+            <a href="#sdg12" className="hover:text-ink">SDG 12</a>
             <a href="#data" className="hover:text-ink">Data</a>
           </div>
           <Link href="/app" className="inline-flex items-center gap-2 rounded-full bg-forest px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-forest-2">
@@ -145,6 +151,31 @@ export default function Landing() {
                 <div className="mt-4"><MiniQuadrant rows={lens.rows} cut={lens.cut} /></div>
               </article>
             </Reveal>
+            <Reveal className="lg:col-span-12">
+              <article id="sdg12" className="card grid scroll-mt-28 gap-8 p-7 md:grid-cols-12 md:p-9">
+                <div className="md:col-span-5">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-coral-tint text-coral-ink"><Recycle size={20} /></span>
+                  <h3 className="mt-4 text-[26px] font-semibold leading-tight tracking-[-0.03em]">{Math.round(lostTotal)} million pupil-years a year are spent in school without learning</h3>
+                  <p className="mt-3 max-w-[52ch] text-[14.5px] leading-relaxed text-muted">
+                    The SDG 12 lens measures wasted school time: expected years of school minus learning-adjusted years, times enrolled pupils. It shows where reusable textbooks, sustainability topics in core readers and open resources would reach the most learners.
+                    {sdgLead && <> {sdgLead.name} ranks first: {Math.round(sdgLead.sdg12.waste_share_pct ?? 0)}% of school time lost across {people(sdgLead.sdg12.pupils_total)} pupils.</>}
+                  </p>
+                  <Link href="/app/sdg12" className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-forest hover:underline">Open the SDG 12 lens <ArrowUpRight size={15} /></Link>
+                </div>
+                <div className="md:col-span-7 md:pt-2">
+                  <p className="mb-3 text-[12.5px] text-faint">Millions of pupil-years a year that do not turn into learning</p>
+                  <ul className="space-y-2.5">
+                    {lossTop.map((c) => (
+                      <li key={c.iso3} className="grid grid-cols-[minmax(84px,130px)_1fr_52px] items-center gap-3 text-[13.5px]">
+                        <span className="truncate">{c.name}</span>
+                        <span className="h-3 rounded-[4px] bg-canvas"><span className={`block h-full rounded-[4px] ${c.iso3 === sdgLead?.iso3 ? "bg-coral" : "bg-forest"}`} style={{ width: `${((c.sdg12.pupil_years_lost_m ?? 0) / lossMax) * 100}%` }} /></span>
+                        <span className="num text-right text-[13px]">{c.sdg12.pupil_years_lost_m?.toFixed(0)}M</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            </Reveal>
           </div>
         </section>
 
@@ -155,7 +186,7 @@ export default function Landing() {
               <h2 className="display text-[34px] md:text-[44px]">Every number has a year and a source.</h2>
               <p className="mt-5 max-w-[44ch] text-[15.5px] leading-relaxed text-muted">The score uses only the 10alytics challenge dataset. Verified outside data adds recency and the AI lens, and is never mixed into the score. Gaps are reported, never filled in.</p>
               <div className="mt-8 grid grid-cols-2 gap-4">
-                <div className="tile bg-surface p-5 shadow-[var(--shadow-float)]"><div className="num text-[30px]">18</div><p className="mt-1 text-[13px] text-muted">automated tests on the scoring engine and data</p></div>
+                <div className="tile bg-surface p-5 shadow-[var(--shadow-float)]"><div className="num text-[30px]">19</div><p className="mt-1 text-[13px] text-muted">automated tests on the scoring engine and data</p></div>
                 <div className="tile bg-surface p-5 shadow-[var(--shadow-float)]"><div className="num text-[30px]">0.1</div><p className="mt-1 text-[13px] text-muted">max score gap between the web app and the Python engine</p></div>
               </div>
             </Reveal>
@@ -167,6 +198,7 @@ export default function Landing() {
                   ["Education spending, pupils per teacher, GDP per capita", "World Bank WDI"],
                   ["Youth not in education or work, internet use", "World Bank (ILO, ITU)"],
                   ["AI Preparedness Index and four sub-indices", "IMF, Staff Discussion Note SDN/2024/001"],
+                  ["Expected years of school, enrolled pupils (SDG 12 lens)", "World Bank HCI and UNESCO UIS"],
                 ].map(([what, who]) => (
                   <li key={what} className="grid gap-1 py-4 md:grid-cols-[1.2fr_1fr] md:gap-6">
                     <span className="text-[14.5px] font-medium text-ink">{what}</span><span className="text-[13.5px] text-muted">{who}</span>
