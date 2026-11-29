@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/*
+  Edustain design tokens.
+  Direction (from Dribbble / Awwwards / Cosmos research, Nov 2026): soft sage canvas, floating white surfaces with
+  generous radii, a floating pill rail, pastel tinted tiles, forest ink as the brand colour and one signal coral
+  reserved for "priority". Data colours are validated for colour-vision deficiency (dataviz validator).
+  Shape lock: surfaces 28px, inner tiles 20px, controls pill, data marks 4px.
+*/
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-canvas: #eef1ec;
+  --color-surface: #fbfcfa;
+  --color-ink: #111613;
+  --color-muted: #59625d;
+  --color-faint: #8a938d;
+  --color-rule: #dfe5de;
+  --color-forest: #12302a;
+  --color-forest-2: #1d4a3f;
+  --color-forest-tint: #dceae2;
+  --color-coral: #ee5d36;
+  --color-coral-ink: #b23a17;
+  --color-coral-tint: #fde4da;
+  --color-mint: #d9eee3;
+  --color-peach: #fce3d6;
+  --color-lilac: #e5e1fa;
+  --color-butter: #f5eac4;
+
+  /* score components (validated categorical, adjacent CVD dE >= 10) */
+  --color-c-e: #008f8c;
+  --color-c-l: #ee5d36;
+  --color-c-g: #7059dd;
+  --color-c-a: #c28a00;
+
+  --radius-card: 28px;
+  --radius-tile: 20px;
+
+  --shadow-float: 0 1px 2px rgb(17 22 19 / 0.04), 0 14px 40px -18px rgb(17 22 19 / 0.18);
+  --shadow-rail: 0 1px 2px rgb(17 22 19 / 0.05), 0 18px 44px -16px rgb(17 22 19 / 0.22);
+}
+
+html { background: var(--color-canvas); color: var(--color-ink); }
+body { font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-coral-tint); color: var(--color-ink); }
+
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.display { letter-spacing: -0.04em; line-height: 1.02; font-weight: 600; }
+
+.card { background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-float); }
+.tile { border-radius: var(--radius-tile); }
+
+/* visible keyboard focus everywhere */
+:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; border-radius: 12px; }
+
+/* range input styled to the brand */
+input[type="range"].weight { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px;
+  background: var(--color-rule); }
+input[type="range"].weight::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 999px;
+  background: var(--color-forest); border: 3px solid var(--color-surface); box-shadow: 0 1px 4px rgb(0 0 0 / .25); cursor: pointer; }
+input[type="range"].weight::-moz-range-thumb { width: 14px; height: 14px; border-radius: 999px; background: var(--color-forest);
+  border: 3px solid var(--color-surface); cursor: pointer; }
+
+
+/* ------------------------------------------------------------------ motion system
+   Curves and durations follow the animate skill: strong ease-out for entering, UI motion under 300ms,
+   transform/opacity only, hover motion gated to fine pointers, reduced motion keeps fades and drops movement. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* staggered entrance for page sections (spatial consistency on first paint) */
+@keyframes enter-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes enter-fade { from { opacity: 0; } to { opacity: 1; } }
+.enter { animation: enter-up 420ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* press feedback on every actionable control */
+.press { transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease, box-shadow 200ms ease; }
+.press:active { transform: scale(0.97); }
+
+/* hover lift for clickable cards and tiles, fine pointers only */
+.lift { transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(17 22 19 / 0.05), 0 22px 48px -20px rgb(17 22 19 / 0.28); }
+}
+
+/* map regions: colour eases when weights change, hover dims */
+.region { transition: fill 240ms ease, opacity 150ms ease; }
+
+/* bar fills grow from the left when values change (transform only) */
+.bar-fill { transform-origin: left center; transition: transform 260ms var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter { animation-name: enter-fade; animation-duration: 200ms; }
+  .press:active, .lift:hover { transform: none; }
+}

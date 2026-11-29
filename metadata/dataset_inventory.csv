@@ -1,10 +1,15 @@
-dataset_name,source,category,file_path,used_for,status
-out_of_school_children,10alytics Education Track (Drive),Educational access,data/raw/provided/out_of_school_children.csv,Score E (as rate),Core
-learning_adjusted_years,10alytics Education Track (Drive),Learning quality,data/raw/provided/learning_adjusted_years.csv,Score L,Core
-gender_edu_gap,10alytics Education Track (Drive),Gender equality / access,data/raw/provided/gender_edu_gap.csv,Score G and A,Core
-basic_edu_share,10alytics Education Track (Drive),Adult education stock,data/raw/provided/basic_edu_share.csv,Context + recommendations,Core
-school_age_population,World Bank API (SP.PRM.TOTL.IN / SP.SEC.TOTL.IN),Demographics,data/raw/worldbank/indicators_long.csv,Denominator for out-of-school rate,Supplementary
-edu_spend_gdp_pct,World Bank API (SE.XPD.TOTL.GD.ZS),Financing,data/raw/worldbank/indicators_long.csv,Context + recommendations,Supplementary
-pupil_teacher_ratio_primary,World Bank API (SE.PRM.ENRL.TC.ZS),Infrastructure,data/raw/worldbank/indicators_long.csv,Context + recommendations,Supplementary
-gdp_per_capita_usd,World Bank API (NY.GDP.PCAP.CD),Economy,data/raw/worldbank/indicators_long.csv,Context,Supplementary
-countries,World Bank API,Metadata,data/raw/worldbank/countries.csv,Country names / region / income; aggregates excluded,Supplementary
+dataset_name,publisher,code_or_file,url,category,used_for,coverage,status
+out_of_school_children,UNESCO UIS via Our World in Data (10alytics challenge dataset),data/raw/provided/out_of_school_children.csv,https://ourworldindata.org/global-education,Access,Score E (count divided by school-age population),182 countries to 2019,Core
+learning_adjusted_years,World Bank HCI via Our World in Data (10alytics challenge dataset),data/raw/provided/learning_adjusted_years.csv,https://ourworldindata.org/global-education,Learning,Score L,174 countries 2020,Core
+gender_edu_gap,Our World in Data (10alytics challenge dataset),data/raw/provided/gender_edu_gap.csv,https://ourworldindata.org/global-education,Gender and access,Score G and A,192 countries to 2019,Core
+basic_edu_share,Wittgenstein Centre / OECD via Our World in Data (10alytics challenge dataset),data/raw/provided/basic_edu_share.csv,https://ourworldindata.org/global-education,Adult education,Context and recommendations,167 countries 2020,Core
+school_age_population,World Bank / UIS,SP.PRM.TOTL.IN; SP.SEC.TOTL.IN,https://data.worldbank.org/indicator/SP.PRM.TOTL.IN,Demographics,Denominator for out-of-school rate,200 countries to 2024,Verified outside data
+lowsec_completion,World Bank / UIS,SE.SEC.CMPT.LO.ZS (+ .FE / .MA),https://data.worldbank.org/indicator/SE.SEC.CMPT.LO.ZS,Completion,Latest signal beside the score,192 countries to 2024,Verified outside data
+learning_poverty,World Bank / UIS,SE.LPV.PRIM,https://data.worldbank.org/indicator/SE.LPV.PRIM,Learning,Latest signal beside the score,125 countries to 2023,Verified outside data
+edu_spend_gdp_pct,World Bank WDI,SE.XPD.TOTL.GD.ZS,https://data.worldbank.org/indicator/SE.XPD.TOTL.GD.ZS,Financing,Context and recommendations,200 countries to 2024,Verified outside data
+pupil_teacher_ratio_primary,World Bank / UIS,SE.PRM.ENRL.TC.ZS,https://data.worldbank.org/indicator/SE.PRM.ENRL.TC.ZS,Teachers,Context and recommendations,197 countries to 2024,Verified outside data
+gdp_per_capita_usd,World Bank WDI,NY.GDP.PCAP.CD,https://data.worldbank.org/indicator/NY.GDP.PCAP.CD,Economy,Context,214 countries to 2024,Verified outside data
+youth_neet_pct,World Bank (ILO),SL.UEM.NEET.ZS,https://data.worldbank.org/indicator/SL.UEM.NEET.ZS,Workforce,AI-era lens,183 countries to 2024,Verified outside data
+internet_users_pct,World Bank (ITU),IT.NET.USER.ZS,https://data.worldbank.org/indicator/IT.NET.USER.ZS,Digital,AI-era lens,210 countries to 2024,Verified outside data
+ai_preparedness_index,IMF DataMapper (Cazzaniga et al. 2024 SDN/2024/001),AI_PI; DI; HCLMP; IEI; RE,https://www.imf.org/external/datamapper/AI_PI@AIPI,AI readiness,AI-era lens,178 countries 2023,Verified outside data
+countries,World Bank API,data/raw/worldbank/countries.csv,https://api.worldbank.org/v2/country,Metadata,Names / region / income; aggregates excluded,217 economies,Verified outside data

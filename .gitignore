@@ -2,3 +2,15 @@ venv/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Secrets: never commit API keys
+.env
+.env.*
+!.env.example
+
+# Web app
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts

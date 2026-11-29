@@ -2,3 +2,7 @@ pandas>=2.2
 numpy>=1.26
 dash>=2.17
 plotly>=5.20
+requests>=2.31
+pillow>=10.0
+# Optional: AI summary in src/brief.py (the web app uses Groq instead; see web/)
+anthropic>=2.0
