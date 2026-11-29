@@ -1,7 +1,10 @@
-dataset_name,source,category,file_path,status
-basic_edu_share,Legacy,Educational access,data/raw/existing_legacy/basic_edu_share.csv,Preserved
-gender_edu_gap,Legacy,Gender equality,data/raw/existing_legacy/gender_edu_gap.csv,Preserved
-learning_adjusted_years,Legacy,Learning quality,data/raw/existing_legacy/learning_adjusted_years.csv,Preserved
-out_of_school_children,Legacy,Educational access,data/raw/existing_legacy/out_of_school_children.csv,Preserved
-pupil_teacher_ratio,World Bank API,Infrastructure,data/raw/school_infrastructure/pupil_teacher_ratio.csv,Downloaded
-gdp_per_capita,World Bank API,Demographics,data/raw/economic_demographics/gdp_per_capita.csv,Downloaded
+dataset_name,source,category,file_path,used_for,status
+out_of_school_children,10alytics Education Track (Drive),Educational access,data/raw/provided/out_of_school_children.csv,Score E (as rate),Core
+learning_adjusted_years,10alytics Education Track (Drive),Learning quality,data/raw/provided/learning_adjusted_years.csv,Score L,Core
+gender_edu_gap,10alytics Education Track (Drive),Gender equality / access,data/raw/provided/gender_edu_gap.csv,Score G and A,Core
+basic_edu_share,10alytics Education Track (Drive),Adult education stock,data/raw/provided/basic_edu_share.csv,Context + recommendations,Core
+school_age_population,World Bank API (SP.PRM.TOTL.IN / SP.SEC.TOTL.IN),Demographics,data/raw/worldbank/indicators_long.csv,Denominator for out-of-school rate,Supplementary
+edu_spend_gdp_pct,World Bank API (SE.XPD.TOTL.GD.ZS),Financing,data/raw/worldbank/indicators_long.csv,Context + recommendations,Supplementary
+pupil_teacher_ratio_primary,World Bank API (SE.PRM.ENRL.TC.ZS),Infrastructure,data/raw/worldbank/indicators_long.csv,Context + recommendations,Supplementary
+gdp_per_capita_usd,World Bank API (NY.GDP.PCAP.CD),Economy,data/raw/worldbank/indicators_long.csv,Context,Supplementary
+countries,World Bank API,Metadata,data/raw/worldbank/countries.csv,Country names / region / income; aggregates excluded,Supplementary
