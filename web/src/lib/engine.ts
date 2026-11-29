@@ -16,6 +16,11 @@ export interface Country {
   iso3: string; name: string; region: string; income: string;
   components: Record<Key, number | null>; coverage: number; refScore: number | null; quality: string | null;
   ind: Record<string, Indicator>; recs: Rec[]; peers: Peer[];
+  sdg12: Sdg12;
+}
+export interface Sdg12 {
+  waste_years: number | null; waste_share_pct: number | null; pupils_total: number | null;
+  pupil_years_lost_m: number | null; budget_pressure: number | null; sdg12_score: number | null; sdg12_rank: number | null;
 }
 export interface Scored extends Country {
   score: number | null; tier: Tier; rank: number | null; contrib: Record<Key, number | null>;

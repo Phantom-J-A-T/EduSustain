@@ -104,3 +104,46 @@ def ai_lens(scored: pd.DataFrame) -> tuple[pd.DataFrame, float]:
         [vulnerable & low_ai, vulnerable & ~low_ai, ~vulnerable & low_ai],
         ["Double deficit", "Education first", "Digital first"], default="Positioned")
     return d, cut
+
+
+# --------------------------------------------------------------------------- SDG 12 lens
+SDG12_COLUMNS = ["waste_years", "waste_share_pct", "pupils_total", "pupil_years_lost_m",
+                 "budget_pressure", "sdg12_score"]
+
+
+def _norm(s: pd.Series) -> pd.Series:
+    lo, hi = s.quantile(0.05), s.quantile(0.95)
+    if pd.isna(lo) or hi == lo:
+        return s * np.nan
+    return ((s.clip(lo, hi) - lo) / (hi - lo) * 100).round(1)
+
+
+def sdg12(df: pd.DataFrame) -> pd.DataFrame:
+    """Where reusable materials and sustainability content in core curricula would reach furthest.
+
+    waste_years        expected years of school minus learning-adjusted years: school time that does not
+                       turn into learning (World Bank Human Capital Index, both 2020)
+    waste_share_pct    that gap as a share of expected school time
+    pupil_years_lost_m enrolled pupils (primary + secondary) x waste share, in millions: pupil-years delivered
+                       each year that do not produce learning, and the books, classrooms and teacher time
+                       spent on them
+    budget_pressure    0 at 6% of GDP or more on education (top of the Education 2030 benchmark), 100 at 2% or less
+    sdg12_score        mean of three 0-100 parts: waste share, scale (log of enrolled pupils) and budget
+                       pressure; needs waste share and scale, budget pressure is used when reported
+    """
+    d = df.copy()
+    eyrs, lays = d.get("expected_years_school"), d.get("lays")
+    d["waste_years"] = (eyrs - lays).clip(lower=0).round(2)
+    d["waste_share_pct"] = (d["waste_years"] / eyrs * 100).round(1)
+    d["pupils_total"] = d.get("pupils_primary") + d.get("pupils_secondary")
+    d["pupil_years_lost_m"] = (d["pupils_total"] * d["waste_share_pct"] / 100 / 1e6).round(2)
+    d["budget_pressure"] = ((6 - d.get("edu_spend_gdp_pct")) / 4 * 100).clip(0, 100).round(1)
+    parts = pd.DataFrame({
+        "waste": _norm(d["waste_share_pct"]),
+        "scale": _norm(np.log10(d["pupils_total"].where(d["pupils_total"] > 0))),
+        "budget": d["budget_pressure"],
+    })
+    ok = parts["waste"].notna() & parts["scale"].notna()
+    d["sdg12_score"] = parts.mean(axis=1, skipna=True).where(ok).round(1)
+    d["sdg12_rank"] = d["sdg12_score"].rank(ascending=False, method="min")
+    return d

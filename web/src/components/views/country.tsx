@@ -162,6 +162,21 @@ export function CountryView({ iso }: { iso: string }) {
         </div>
       </Card>
 
+      {c.sdg12?.waste_share_pct !== null && c.sdg12?.waste_share_pct !== undefined && (
+        <Card className="enter">
+          <CardTitle title="SDG 12 lens: school time that does not turn into learning"
+            note="Expected years of school minus learning-adjusted years (World Bank Human Capital Index, 2020), scaled by enrolled pupils.">
+            <Link href="/app/sdg12" className="press inline-flex items-center gap-1.5 rounded-full bg-canvas px-4 py-2 text-[13px] font-medium hover:bg-forest-tint">All countries <ArrowUpRight size={14} /></Link>
+          </CardTitle>
+          <div className="grid gap-4 sm:grid-cols-4">
+            <div className="tile bg-peach p-4"><div className="num text-[26px] leading-none">{c.sdg12.waste_share_pct.toFixed(0)}%</div><p className="mt-1.5 text-[12.5px] text-ink/70">of expected school time lost ({c.sdg12.waste_years?.toFixed(1)} of {c.ind.expected_years_school?.v.toFixed(1)} years)</p></div>
+            <div className="tile bg-canvas p-4"><div className="num text-[26px] leading-none">{c.sdg12.pupil_years_lost_m !== null ? `${c.sdg12.pupil_years_lost_m.toFixed(1)}M` : "n/a"}</div><p className="mt-1.5 text-[12.5px] text-ink/70">pupil-years a year without learning</p></div>
+            <div className="tile bg-canvas p-4"><div className="num text-[26px] leading-none">{c.sdg12.budget_pressure !== null ? c.sdg12.budget_pressure.toFixed(0) : "n/a"}</div><p className="mt-1.5 text-[12.5px] text-ink/70">budget pressure (100 = 2% of GDP or less)</p></div>
+            <div className="tile bg-forest-tint p-4"><div className="num text-[26px] leading-none">{c.sdg12.sdg12_rank ? `#${c.sdg12.sdg12_rank}` : "n/a"}</div><p className="mt-1.5 text-[12.5px] text-ink/70">SDG 12 priority, of 168 countries</p></div>
+          </div>
+        </Card>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-5">
           <CardTitle title="Girls and boys" note="Latest year per measure." />

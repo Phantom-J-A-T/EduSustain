@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowCounterClockwise, ArrowsLeftRight, BookOpenText, Coins, Cpu, FlagBanner, ListNumbers, PaperPlaneTilt, SlidersHorizontal, SquaresFour, X,
+  ArrowCounterClockwise, ArrowsLeftRight, BookOpenText, Coins, Cpu, FlagBanner, ListNumbers, PaperPlaneTilt, Recycle, SlidersHorizontal, SquaresFour, X,
 } from "@phosphor-icons/react";
 import { CountrySearch } from "@/components/search";
 import { KEYS, LABEL, normalise } from "@/lib/engine";
@@ -18,6 +18,7 @@ const NAV = [
   { href: "/app/country", label: "Country", icon: FlagBanner },
   { href: "/app/compare", label: "Compare", icon: ArrowsLeftRight },
   { href: "/app/ai", label: "AI era", icon: Cpu },
+  { href: "/app/sdg12", label: "SDG 12 lens", icon: Recycle },
   { href: "/app/resources", label: "Resources", icon: Coins },
   { href: "/app/method", label: "Method", icon: BookOpenText },
 ];

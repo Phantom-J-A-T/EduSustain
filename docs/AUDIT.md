@@ -1,4 +1,54 @@
-# Edustain audit (pre-redesign)
+# Edustain audit
+
+## Final rubric audit: product and pitch deck (29 Nov 2026)
+
+This audit covers the working tree on `edustain-shell` after the SDG 12 lens and the deck redesign. It is scored against the 10alytics rubric. The scores are our own honest estimate, not a guarantee.
+
+### Scores against the rubric
+
+| Criterion (weight) | Score | Evidence | Remaining gap |
+|---|---|---|---|
+| Problem relevance (20%) | 8/10 | The case study asks about learning quality, retention, gender parity and SDG 12 resource waste, and each has its own measure in the product. The AI-era lens sets each country's need against the IMF AI Preparedness Index (46 countries in the double deficit). The users are named: ministry planners, development partners and NGOs. The deck states the workplace change: weeks of spreadsheet work become minutes, and an AI model drafts the brief from sourced figures only. | There is no quote or interview from a real planner. A single line from a ministry or NGO contact would strengthen "understanding of target users". |
+| Innovation (20%) | 8/10 | Beyond a plain index, Edustain adds: a ranking tested under 2,000 alternative weightings, peers that improved faster, a live what-if, a waste measure (pupil-years lost = expected minus learning-adjusted years, times pupils), and the AI-era overlap. | The recommendations are rules, not learned from outcomes. Drop-out prediction is a next step, not built. |
+| Technical implementation (20%) | 9/10 | The prototype works with real data: 217 countries, 158 scored and 168 on the SDG 12 lens. All 19 Python tests pass. The web engine matches the Python engine to within 0.1 points. Typecheck and lint are clean. Missing data shows as a gap and is never filled. The Groq summary may only use the figures it is given. | ND-GAIN climate data could not be downloaded (HTTP 403), so it is not used yet. |
+| Impact and scalability (20%) | 7/10 | Impact is put in numbers: 47.4M children out of school in Critical countries, and 474M pupil-years a year without learning. One command refreshes every source, and the method works at district level once the data exists. | No public deployment link yet. There is no cost-per-learner figure, and no named pilot partner. |
+| UX and product design (10%) | 8/10 | The app has its own design system (sage, forest and coral, pill rail), deep links, search, a what-if tool, and a brief you can download. It has been checked at 390, 768 and 1440px. | Overview and landing pages don't link to the SDG 12 lens yet. |
+| Presentation (10%) | 8/10 | 10 slides. Each one has a claim as its headline and one piece of evidence: a chart from the data or a real product screenshot. Every slide has a source line and speaker notes with timings, about 4.5 minutes in total. | Team names and the public link are still placeholders. |
+
+Weighted estimate: **about 8.0 / 10**, up from about 5.3 before the redesign.
+
+### Deck audit: AI tells and design practice
+
+**Benchmarks**
+- YC's advice on pitch decks (Kevin Hale): slides should be legible, simple and obvious, with one idea per slide, the takeaway stated outright, and no diagram mazes or animation.
+- The assertion-evidence model: a full-sentence claim as the headline, with visual evidence under it instead of bullets.
+
+**Detector.** `ai_tell_check.py` scores signals that readers and AI-text classifiers link to machine-made decks:
+- lexical and rhetorical: buzzwords, not-just-but framing, dashes, slogan titles, rhetorical questions;
+- structural: card grids, pastel big-number tiles, pill rows, numbered step cards with arrows, motion on every slide, over 110 words on a slide, label headlines, headlines all the same length.
+
+| | Before | After |
+|---|---|---|
+| Total risk (pass is under 25, with no slide over 8) | 42, **FAIL** | 0, **PASS** |
+| Worst slide | 6 | 0 |
+| Slides | 11 | 10 |
+| Card grids, tiles and pills | 9 slides | none |
+| Arrival animations | every slide | none |
+| Product screenshots | 0 | 2 (cover, country page) |
+| Charts drawn from the data | 4 bar sets | dumbbell, dot plot, rank bands, bars, scatter of 134 countries |
+
+**Self-review.** The detector was written by the same agent that redesigned the deck, so passing it is necessary but not enough. Each slide was also rendered and checked by eye. Nothing sits below the footer line at y 920. Chart labels that were clipped have been fixed. The deck uses three layouts that a template would not produce: a full-bleed screenshot on the cover, an annotated screenshot, and a scatter with a shaded quadrant.
+
+### Before submitting
+1. Deploy the web app (for example on Vercel, with `GROQ_API_KEY` set as an environment variable) and put the link on the closing slide.
+2. Fill in the team names and roles on the closing slide.
+3. Link the SDG 12 lens from Overview and the landing page.
+4. Get one line from a planner or NGO contact, if possible, for the users slide.
+5. Commit and push the SDG 12 work, which is not committed yet.
+
+---
+
+## Pre-redesign audit
 
 This audit was done on 29 Nov 2026, before any design changes, against the build on `edustain-shell` at commit `9f130f9`.
 

@@ -41,6 +41,10 @@ INDICATORS = {
     # AI-era workforce lens
     "SL.UEM.NEET.ZS": "youth_neet_pct",             # Youth not in education, employment or training (ILO)
     "IT.NET.USER.ZS": "internet_users_pct",         # Individuals using the Internet (ITU)
+    # SDG 12 lens: how much of the school time a system delivers turns into learning, and at what scale
+    "HD.HCI.EYRS": "expected_years_school",         # Expected years of school (World Bank Human Capital Index)
+    "SE.PRM.ENRL": "pupils_primary",                # Primary education, pupils (UIS)
+    "SE.SEC.ENRL": "pupils_secondary",              # Secondary education, pupils (UIS)
 }
 
 

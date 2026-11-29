@@ -161,3 +161,19 @@ def test_ai_summary_falls_back_without_sdk(scored, monkeypatch):
     monkeypatch.setitem(sys.modules, "anthropic", None)   # simulate the package not being installed
     text, status = ai_narrative(build_facts(scored[scored["iso3"] == "TCD"].iloc[0]))
     assert text is None and "install" in status
+
+
+# ----------------------------------------------------------------------------- SDG 12 lens
+def test_sdg12_lens_is_bounded_and_explainable(base):
+    from analysis import sdg12
+    d = sdg12(base)
+    s = d.dropna(subset=["sdg12_score"])
+    assert len(s) > 150
+    assert s["sdg12_score"].between(0, 100).all()
+    assert s["waste_share_pct"].between(0, 100).all()
+    assert (s["waste_years"] >= 0).all()
+    # waste is exactly expected years minus learning-adjusted years
+    row = d[d["iso3"] == "NGA"].iloc[0]
+    assert row["waste_years"] == pytest.approx(row["expected_years_school"] - row["lays"], abs=0.01)
+    # pupil-years lost scale with enrolment and waste share
+    assert row["pupil_years_lost_m"] == pytest.approx(row["pupils_total"] * row["waste_share_pct"] / 100 / 1e6, abs=0.01)

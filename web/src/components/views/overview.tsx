@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowsLeftRight, FileText, Lightning, SlidersHorizontal } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight, ArrowsLeftRight, FileText, Lightning, Recycle, SlidersHorizontal } from "@phosphor-icons/react";
+import { COUNTRIES, people } from "@/lib/engine";
 import { openWeights } from "@/components/motion";
 import { useEngine } from "@/lib/store";
 import { Card, CardTitle, ComponentWord, Source, Stat } from "@/components/ui";
@@ -26,6 +27,9 @@ export function OverviewView() {
   const regions = new Map<string, number>();
   crit.forEach((c) => regions.set(c.region, (regions.get(c.region) ?? 0) + 1));
   const [leadRegion, leadN] = [...regions.entries()].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+  const lensRows = COUNTRIES.filter((c) => c.sdg12?.pupil_years_lost_m !== null && c.sdg12?.pupil_years_lost_m !== undefined);
+  const lostTotal = lensRows.reduce((t, c) => t + (c.sdg12.pupil_years_lost_m ?? 0), 0);
+  const sdgLead = lensRows.find((c) => c.sdg12.sdg12_rank === 1);
   const byRegion = [...new Set(s.map((c) => c.region))].map((r) => {
     const xs = s.filter((c) => c.region === r);
     return { r, n: xs.length, avg: xs.reduce((t, c) => t + (c.score as number), 0) / xs.length };
@@ -77,6 +81,15 @@ export function OverviewView() {
           </div>
         </div>
       </div>
+
+      <Link href="/app/sdg12" className="card lift enter flex flex-col gap-4 p-5 sm:flex-row sm:items-center md:p-6">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-coral-tint text-coral-ink"><Recycle size={20} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-semibold leading-snug tracking-[-0.02em]">{Math.round(lostTotal)} million pupil-years a year are spent in school without learning</span>
+          <span className="mt-1 block text-[13px] text-muted">SDG 12 lens: where reusable materials and sustainability content would reach the most learners.{sdgLead && ` ${sdgLead.name} ranks first, with ${Math.round(sdgLead.sdg12.waste_share_pct ?? 0)}% of school time lost across ${people(sdgLead.sdg12.pupils_total)} pupils.`}</span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-[13.5px] font-medium text-forest">Open the lens <ArrowUpRight size={14} /></span>
+      </Link>
 
       <Card>
         <CardTitle title={leadN ? `${leadRegion} holds ${leadN} of the ${crit.length} Critical-tier countries` : "Where need is concentrated"}

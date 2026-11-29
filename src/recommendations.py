@@ -126,6 +126,19 @@ def recommend(row: pd.Series) -> list[Recommendation]:
             "instead of annual reprints.",
             f"Education spending {_fmt(row, 'edu_spend_gdp_pct', unit='% of GDP')} (World Bank).", "SDG 4, 12.7", 2))
 
+    # --- SDG 12 lens: school time that does not turn into learning -----------
+    waste = row.get("waste_share_pct")
+    if waste is not None and pd.notna(waste) and waste >= 40:
+        lost = row.get("pupil_years_lost_m")
+        scale = f"; about {lost:.1f} million pupil-years a year" if lost is not None and pd.notna(lost) and lost >= 0.1 else ""
+        recs.append(Recommendation(
+            "Sustainability", "Make each school year count, with reusable sustainability-themed readers",
+            "Fund durable, school-owned reading and numeracy materials that are reused for several years, and write "
+            "climate, resource and waste topics into those readers so foundational learning and sustainability "
+            "literacy come from one set of materials.",
+            f"{waste:.0f}% of expected school time does not turn into learning (World Bank HCI, 2020){scale}.",
+            "SDG 4.1, 12.5, 12.8", 2))
+
     # --- Sustainability education: always a data gap in this dataset ---------
     recs.append(Recommendation(
         "Sustainability", "Assess sustainability & climate education coverage",
